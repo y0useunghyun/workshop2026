@@ -1,3 +1,5 @@
+import html as htmllib
+import json
 import re
 import shutil
 from pathlib import Path
@@ -5,8 +7,11 @@ from pathlib import Path
 HERE = Path(__file__).parent
 SRC = HERE.parent.parent.parent / "raw/project-logs/시각디자인워크숍-시트/html"
 
+P1_TAB = "30일 프로젝트(1)-개인"
+
 TABS = [
     ("수업 일정", "index.html"),
+    (P1_TAB, "p1-solo.html"),
     ("30일 프로젝트(2)-개인", "30-2-solo.html"),
     ("30일 프로젝트(2)-팀", "30-2-team.html"),
     ("웹사이트", "website.html"),
@@ -122,11 +127,8 @@ def inner(cell):
     return re.sub(r"^<td[^>]*>|</td>$", "", cell)
 
 
-def grid(rows):
-    head = (
-        '<th id="0C0" style="width:140px;">A</th><th id="0C1" style="width:400px;">B</th>'
-        '<th id="0C2" style="width:330px;">C</th><th id="0C3" style="width:330px;">D</th>'
-    )
+def grid(rows, widths=(140, 400, 330, 330)):
+    head = "".join(f'<th id="0C{i}" style="width:{w}px;">{col_name(i)}</th>' for i, w in enumerate(widths))
     body = "".join(f'<tr><th id="0R{i}"><div>{i + 1}</div></th>{cells}</tr>' for i, cells in enumerate(rows))
     return (
         '<div class="ritz grid-container" dir="ltr"><table class="waffle grid-minimized" cellspacing="0" cellpadding="0">'
@@ -134,14 +136,68 @@ def grid(rows):
     )
 
 
+def load_p1():
+    return json.loads((HERE / "p1.json").read_text(encoding="utf-8"))
+
+
+ROOMS = {p["name"]: f"room-{i:02d}.html" for i, p in enumerate(load_p1(), 1)}
+
+
+def file_cell(item, cls="d-pic"):
+    name = htmllib.escape(item["label"])
+    kind = item["kind"]
+    if kind == "html":
+        return f'<td class="d-cell"><a class="go" target="_blank" href="{item["src"][0]}">{name}</a></td>'
+    if kind == "file":
+        return f'<td class="d-cell">{name}.{item["ext"]}</td>'
+    if kind == "text":
+        text = htmllib.escape(item["text"], quote=True)
+        return f'<td class="d-cell"><button class="thumb" data-kind="text" data-text="{text}" title="{name}">{name}</button></td>'
+    unit = {"pdf": "쪽", "folder": "장"}.get(kind)
+    pages = f" · {len(item['src'])}{unit}" if unit and len(item["src"]) > 1 else ""
+    return (
+        f'<td class="{cls}"><button class="thumb" data-kind="{kind}" data-src="{" ".join(item["src"])}" title="{name}{pages}">'
+        f'<img loading="lazy" src="{item["thumb"]}" alt="{name}"></button></td>'
+    )
+
+
+def p1_page():
+    people = load_p1()
+    webs = dict(PROJECTS[1]["개인"])
+    cols = max(len(p["files"]) for p in people)
+    pad = "<td></td>" * cols
+    rows = [
+        f'{HOME_CELLS[0]}<td class="d-band" colspan="{cols + 2}"></td>',
+        f"{HOME_CELLS[1]}<td></td><td></td>{pad}",
+        f'<td class="d-title">10주차 11/5</td><td class="d-title" colspan="2">목록과 분류 - 개인 발표</td>{pad}',
+        f"<td></td><td></td><td></td>{pad}",
+        f'<td></td><td class="d-head">이름</td><td class="d-head">웹 결과물 링크</td><td class="d-head" colspan="{cols}" style="text-align:left">발표 자료</td>',
+    ]
+    for person in people:
+        cells = "".join(file_cell(item) for item in person["files"])
+        rest = "<td></td>" * (cols - len(person["files"]))
+        rows.append(
+            f'<td></td><td class="d-cell">{room(person["name"])}</td>'
+            f'<td class="d-cell">{url(webs.get(person["name"], ""))}</td>{cells}{rest}'
+        )
+    widths = (140, 90, 260, *([110] * cols))
+    return grid(rows, widths) + '<dialog id="zoom"></dialog><script src="zoom.js"></script>'
+
+
 def url(href):
     return f'<a class="go" target="_blank" href="{href}">{href}</a>' if href else ""
 
 
-def solo_rows(sites):
+def room(name):
+    return f'<a class="go" href="{ROOMS[name]}">{name}</a>' if name in ROOMS else name
+
+
+def solo_rows(sites, everyone=False):
     rows = ['<td></td><td class="d-head">개인</td><td class="d-head">웹 결과물 링크</td><td></td>']
-    rows += [f'<td></td><td class="d-cell">{name}</td><td class="d-cell">{url(href)}</td><td></td>' for name, href in sites]
-    return rows if sites else rows + ["<td></td>" * 4]
+    webs = dict(sites)
+    names = [p["name"] for p in load_p1()] if everyone else list(webs)
+    rows += [f'<td></td><td class="d-cell">{room(n)}</td><td class="d-cell">{url(webs.get(n, ""))}</td><td></td>' for n in names]
+    return rows if names else rows + ["<td></td>" * 4]
 
 
 def team_rows(teams):
@@ -173,7 +229,7 @@ def week_page(week, date, plan_cell, f_cell, project):
         f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="3">{plan}</td>',
         f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
         "<td></td>" * 4,
-        *solo_rows(PROJECTS[project]["개인"]),
+        *solo_rows(PROJECTS[project]["개인"], everyone=project == 1),
         "<td></td>" * 4,
         *team_rows(PROJECTS[project]["팀"]),
     ]
@@ -271,9 +327,33 @@ HEADER = (
 )
 
 
+def room_page(person):
+    web = dict(PROJECTS[1]["개인"]).get(person["name"], "")
+    rows = [
+        f'{HOME_CELLS[0]}<td class="d-band" colspan="2"></td>',
+        f"{HOME_CELLS[1]}" + "<td></td>" * 2,
+        f'<td class="d-title">{person["name"]}</td><td class="d-title" colspan="2">30일 프로젝트(1)-개인 · 목록과 분류</td>',
+        f'<td></td><td class="d-head">웹 결과물 링크</td><td class="d-cell">{url(web)}</td>',
+        "<td></td>" * 3,
+        '<td></td><td class="d-head">파일</td><td class="d-head">미리보기</td>',
+    ]
+    rows += [
+        f'<td></td><td class="d-cell">{htmllib.escape(item["label"])}</td>{file_cell(item, "d-pic big")}'
+        for item in person["files"]
+    ]
+    return grid(rows, (140, 300, 300)) + '<dialog id="zoom"></dialog><script src="zoom.js"></script>'
+
+
 def build():
+    for person in load_p1():
+        (HERE / ROOMS[person["name"]]).write_text(page(P1_TAB, room_page(person)), encoding="utf-8")
+
     shutil.copytree(SRC / "resources", HERE / "resources", dirs_exist_ok=True)
     for name, href in TABS:
+        if name == P1_TAB:
+            (HERE / href).write_text(page(name, p1_page()), encoding="utf-8")
+            print(href)
+            continue
         html = (SRC / f"{name}.html").read_text(encoding="utf-8")
         html = html.replace('<meta http-equiv="Content-Type" content="text/html; charset=utf-8">', "")
         if name == "수업 일정":
