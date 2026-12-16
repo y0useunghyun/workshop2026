@@ -49,9 +49,7 @@ a:hover { text-decoration: none }
 .ritz .waffle td.d-text { white-space: normal; line-height: 1.5; padding: 10px 12px; vertical-align: top }
 .ritz .waffle td.d-cell { white-space: nowrap }
 
-.ritz .waffle td.home { position: sticky; left: 46px; z-index: 3; padding: 0; height: 20px }
-.ritz .waffle td.home-1 { top: 0 }
-.ritz .waffle td.home-2 { top: 21px }
+.ritz .waffle td.home { padding: 0; height: 20px }
 .ritz .waffle td.home a:link, .ritz .waffle td.home a:visited {
   display: block; padding: 2px 3px; color: #000; text-decoration: none;
 }
@@ -82,7 +80,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 
 @media (max-width: 760px) {
   .ritz .waffle { zoom: .6 }
-  .ritz .waffle td.home { position: static }
   .doc h1 { font-size: 16px }
   .menu { gap: 10px; font-size: 13px }
 }
