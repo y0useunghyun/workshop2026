@@ -188,12 +188,12 @@ def room(name, project=1):
     return f'<a class="go" href="{href}">{name}</a>' if href else name
 
 
-def solo_rows(sites, project):
-    rows = ['<td></td><td class="d-head">이름</td><td class="d-head">웹 결과물 링크</td><td></td>']
-    webs = dict(sites)
-    names = list(ROOMS[project])
-    rows += [f'<td></td><td class="d-cell">{room(n, project)}</td><td class="d-cell">{url(webs.get(n, ""))}</td><td></td>' for n in names]
-    return rows if names else rows + ["<td></td>" * 4]
+def solo_rows(project):
+    names = "".join(room(n, project) for n in ROOMS[project])
+    return [
+        '<td></td><td class="d-head" colspan="2">이름</td><td></td>',
+        f'<td></td><td class="d-names" colspan="2"><div class="names">{names}</div></td><td></td>',
+    ]
 
 
 def team_rows(teams):
@@ -235,7 +235,7 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
     plan = " ".join(text_of(plan_cell))
     poster = project == 1
     lists = {
-        "solo": solo_rows(PROJECTS[project]["개인"], project),
+        "solo": solo_rows(project),
         "team": team_rows(PROJECTS[project]["팀"]),
     }
     rows = [
