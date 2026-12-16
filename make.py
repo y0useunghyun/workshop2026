@@ -189,10 +189,16 @@ def room(name, project=1):
 
 
 def solo_rows(sites, project):
-    rows = ['<td></td><td class="d-head">개인</td><td class="d-head">웹 결과물 링크</td><td></td>']
+    poster = project == 1
+    rows = ['<td></td><td class="d-head">개인</td><td class="d-head">웹 결과물 링크</td>'
+            + ('<td class="d-head">포스터</td>' if poster else "<td></td>")]
     webs = dict(sites)
     names = list(ROOMS[project])
-    rows += [f'<td></td><td class="d-cell">{room(n, project)}</td><td class="d-cell">{url(webs.get(n, ""))}</td><td></td>' for n in names]
+    rows += [
+        f'<td></td><td class="d-cell">{room(n, project)}</td><td class="d-cell">{url(webs.get(n, ""))}</td>'
+        + (POSTER if poster and i == 0 else "<td></td>")
+        for i, n in enumerate(names)
+    ]
     return rows if names else rows + ["<td></td>" * 4]
 
 
@@ -239,8 +245,7 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
         f'{HOME_CELLS[0]}<td class="d-band" colspan="3"></td>',
         f"{HOME_CELLS[1]}" + "<td></td>" * 3,
         f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="3">{plan}</td>',
-        f'<td></td><td class="d-text" colspan="2">{inner(f_cell)}</td>{POSTER}'
-        if project == 1 and part != "team" else f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
+        f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
         "<td></td>" * 4,
         part_buttons(slug, part),
         *(["<td></td>" * 4, *lists[part]] if part else []),
