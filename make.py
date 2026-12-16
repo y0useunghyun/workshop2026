@@ -217,18 +217,33 @@ def home_cells(html):
     return html.replace('<td class="s0">2026년 2학기</td>', HOME_CELLS[1], 1)
 
 
-def week_page(week, date, plan_cell, f_cell, project):
+PARTS = {"solo": "개인", "team": "팀"}
+
+
+def part_buttons(slug, part):
+    cells = "".join(
+        f'<td class="d-head part">{label}</td>' if key == part
+        else f'<td class="cell-btn part"><a class="go" href="{slug[:-5]}-{key}.html">{label}</a></td>'
+        for key, label in PARTS.items()
+    )
+    return f"<td></td>{cells}<td></td>"
+
+
+def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
     plan = " ".join(text_of(plan_cell))
+    lists = {
+        "solo": solo_rows(PROJECTS[project]["개인"], project),
+        "team": team_rows(PROJECTS[project]["팀"]),
+    }
     rows = [
         f'{HOME_CELLS[0]}<td class="d-band" colspan="3"></td>',
         f"{HOME_CELLS[1]}" + "<td></td>" * 3,
         f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="3">{plan}</td>',
         f'<td></td><td class="d-text" colspan="2">{inner(f_cell)}</td>{POSTER}'
-        if project == 1 else f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
+        if project == 1 and part != "team" else f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
         "<td></td>" * 4,
-        *solo_rows(PROJECTS[project]["개인"], project),
-        "<td></td>" * 4,
-        *team_rows(PROJECTS[project]["팀"]),
+        part_buttons(slug, part),
+        *(["<td></td>" * 4, *lists[part]] if part else []),
     ]
     return grid(rows) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
 
@@ -370,7 +385,7 @@ def build():
     weeks = {}
     for name, href in TABS:
         if name == P1_TAB:
-            (HERE / href).write_text(page(name, weeks["week-2.html"]), encoding="utf-8")
+            (HERE / href).write_text(page(name, weeks["week-2-solo.html"]), encoding="utf-8")
             print(href)
             continue
         html = (SRC / f"{name}.html").read_text(encoding="utf-8")
@@ -378,8 +393,10 @@ def build():
         if name == "수업 일정":
             html = link_schedule(trim_schedule(html))
             for _, project, week, date, plan_cell, f_cell, slug in week_rows(html):
-                weeks[slug] = week_page(week, date, plan_cell, f_cell, project)
-                (HERE / slug).write_text(page("수업 일정", weeks[slug]), encoding="utf-8")
+                for part in (None, *PARTS):
+                    out = slug if part is None else f"{slug[:-5]}-{part}.html"
+                    weeks[out] = week_page(week, date, plan_cell, f_cell, project, slug, part)
+                    (HERE / out).write_text(page("수업 일정", weeks[out]), encoding="utf-8")
                 print(slug)
             html = renumber(home_cells(link_weeks(html)))
         (HERE / href).write_text(page(name, html), encoding="utf-8")
