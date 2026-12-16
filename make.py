@@ -223,9 +223,9 @@ def week_page(week, date, plan_cell, f_cell, project):
         f'{HOME_CELLS[0]}<td class="d-band" colspan="3"></td>',
         f"{HOME_CELLS[1]}" + "<td></td>" * 3,
         f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="3">{plan}</td>',
-        f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
+        f'<td></td><td class="d-text" colspan="2">{inner(f_cell)}</td>{POSTER}'
+        if project == 1 else f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
         "<td></td>" * 4,
-        *(POSTER_ROWS if project == 1 else []),
         *solo_rows(PROJECTS[project]["개인"], project),
         "<td></td>" * 4,
         *team_rows(PROJECTS[project]["팀"]),
@@ -233,11 +233,10 @@ def week_page(week, date, plan_cell, f_cell, project):
     return grid(rows) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
 
 
-POSTER_ROWS = [
-    '<td></td><td class="d-head">전시 포스터</td><td class="d-pic poster"><button class="thumb" data-kind="img" '
-    'data-src="p1/poster.jpg" title="시각디자인워크숍 30일 프로젝트 전시_개인"><img src="p1/poster-t.jpg" alt="전시 포스터"></button></td><td></td>',
-    "<td></td>" * 4,
-]
+POSTER = (
+    '<td class="d-pic poster"><button class="thumb" data-kind="img" data-src="p1/poster.jpg" '
+    'title="시각디자인워크숍 30일 프로젝트 전시_개인"><img src="p1/poster.jpg" alt="전시 포스터"></button></td>'
+)
 
 
 def must(html, needle):
