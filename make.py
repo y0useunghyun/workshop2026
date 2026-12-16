@@ -140,7 +140,25 @@ def load_p1():
     return json.loads((HERE / "p1.json").read_text(encoding="utf-8"))
 
 
-ROOMS = {p["name"]: f"room-{i:02d}.html" for i, p in enumerate(load_p1(), 1)}
+def roster_2():
+    text = (SRC / "30일 프로젝트(2)-개인.html").read_text(encoding="utf-8")
+    names = []
+    for row in re.findall(r"<tr.*?</tr>", text, re.S):
+        cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        names += [next(c for c in cells[:3] if re.fullmatch(r"[가-힣]{3}", c))] if any(re.fullmatch(r"[가-힣]{3}", c) for c in cells[:3]) else []
+    return sorted(set(names))
+
+
+def people(project):
+    if project == 1:
+        return load_p1()
+    return [{"name": n, "files": []} for n in roster_2()]
+
+
+ROOM_PREFIX = {1: "room", 2: "room2"}
+ROOM_TITLE = {1: "30일 프로젝트(1)-개인 · 목록과 분류", 2: "30일 프로젝트(2)-개인"}
+ROOM_TAB = {1: "30일 프로젝트(1)-개인", 2: "30일 프로젝트(2)-개인"}
+ROOMS = {k: {p["name"]: f"{ROOM_PREFIX[k]}-{i:02d}.html" for i, p in enumerate(people(k), 1)} for k in (1, 2)}
 
 
 def file_cell(item, cls="d-pic"):
@@ -179,7 +197,7 @@ def p1_page():
         cells = "".join(file_cell(item) for item in person["files"])
         rest = "<td></td>" * (cols - len(person["files"]))
         rows.append(
-            f'<td></td><td class="d-cell">{room(person["name"])}</td>'
+            f'<td></td><td class="d-cell">{room(person["name"], 1)}</td>'
             f'<td class="d-cell">{url(webs.get(person["name"], ""))}</td>{cells}{rest}'
         )
     widths = (140, 90, 260, *([110] * cols))
@@ -190,15 +208,16 @@ def url(href):
     return f'<a class="go" target="_blank" href="{href}">{href}</a>' if href else ""
 
 
-def room(name):
-    return f'<a class="go" href="{ROOMS[name]}">{name}</a>' if name in ROOMS else name
+def room(name, project=1):
+    href = ROOMS[project].get(name)
+    return f'<a class="go" href="{href}">{name}</a>' if href else name
 
 
-def solo_rows(sites, everyone=False):
+def solo_rows(sites, project):
     rows = ['<td></td><td class="d-head">개인</td><td class="d-head">웹 결과물 링크</td><td></td>']
     webs = dict(sites)
-    names = [p["name"] for p in load_p1()] if everyone else list(webs)
-    rows += [f'<td></td><td class="d-cell">{room(n)}</td><td class="d-cell">{url(webs.get(n, ""))}</td><td></td>' for n in names]
+    names = list(ROOMS[project])
+    rows += [f'<td></td><td class="d-cell">{room(n, project)}</td><td class="d-cell">{url(webs.get(n, ""))}</td><td></td>' for n in names]
     return rows if names else rows + ["<td></td>" * 4]
 
 
@@ -231,7 +250,7 @@ def week_page(week, date, plan_cell, f_cell, project):
         f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="3">{plan}</td>',
         f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
         "<td></td>" * 4,
-        *solo_rows(PROJECTS[project]["개인"], everyone=project == 1),
+        *solo_rows(PROJECTS[project]["개인"], project),
         "<td></td>" * 4,
         *team_rows(PROJECTS[project]["팀"]),
     ]
@@ -341,16 +360,17 @@ HEADER = (
 )
 
 
-def room_page(person):
-    web = dict(PROJECTS[1]["개인"]).get(person["name"], "")
+def room_page(person, project=1):
+    web = dict(PROJECTS[project]["개인"]).get(person["name"], "")
     rows = [
         f'{HOME_CELLS[0]}<td class="d-band" colspan="2"></td>',
         f"{HOME_CELLS[1]}" + "<td></td>" * 2,
-        f'<td class="d-title">{person["name"]}</td><td class="d-title" colspan="2">30일 프로젝트(1)-개인 · 목록과 분류</td>',
-        f'<td></td><td class="d-head">웹 결과물 링크</td><td class="d-cell">{url(web)}</td>',
-        "<td></td>" * 3,
-        '<td></td><td class="d-head">파일</td><td class="d-head">미리보기</td>',
+        f'<td class="d-title">{person["name"]}</td><td class="d-title" colspan="2">{ROOM_TITLE[project]}</td>',
     ]
+    if web:
+        rows += [f'<td></td><td class="d-head">웹 결과물 링크</td><td class="d-cell">{url(web)}</td>', "<td></td>" * 3]
+    if person["files"]:
+        rows += ['<td></td><td class="d-head">파일</td><td class="d-head">미리보기</td>']
     rows += [
         f'<td></td><td class="d-cell">{htmllib.escape(item["label"])}</td>{file_cell(item, "d-pic big")}'
         for item in person["files"]
@@ -359,8 +379,10 @@ def room_page(person):
 
 
 def build():
-    for person in load_p1():
-        (HERE / ROOMS[person["name"]]).write_text(page(P1_TAB, room_page(person)), encoding="utf-8")
+    for project in (1, 2):
+        for person in people(project):
+            html = page(ROOM_TAB[project], room_page(person, project))
+            (HERE / ROOMS[project][person["name"]]).write_text(html, encoding="utf-8")
 
     shutil.copytree(SRC / "resources", HERE / "resources", dirs_exist_ok=True)
     for name, href in TABS:
