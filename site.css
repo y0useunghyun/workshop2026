@@ -75,3 +75,12 @@ a:hover { text-decoration: none }
 .d-pic.big .thumb img { max-width: 288px; max-height: 172px }
 .ritz .waffle td.d-pic.poster { height: 200px }
 .d-pic.poster .thumb img { max-width: 250px; max-height: 192px }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+
+@media (max-width: 760px) {
+  .ritz .waffle { zoom: .6 }
+  .ritz .waffle td.home { position: static }
+  .doc h1 { font-size: 16px }
+  .menu { gap: 10px; font-size: 13px }
+}
