@@ -188,19 +188,27 @@ def room(name, project=1):
     return f'<a class="go" href="{href}">{name}</a>' if href else name
 
 
+NAME_COLS = 6
+WEEK_WIDTHS = (140, *[122] * NAME_COLS, 330)
+EMPTY_ROW = "<td></td>" * (NAME_COLS + 2)
+
+
 def solo_rows(project):
-    names = "".join(room(n, project) for n in ROOMS[project])
-    return [
-        '<td></td><td class="d-head" colspan="2">이름</td><td></td>',
-        f'<td></td><td class="d-names" colspan="2"><div class="names">{names}</div></td><td></td>',
-    ]
+    names = [room(n, project) for n in ROOMS[project]]
+    rows = [f'<td></td><td class="d-head" colspan="{NAME_COLS}">이름</td><td></td>']
+    for i in range(0, len(names), NAME_COLS):
+        chunk = names[i:i + NAME_COLS]
+        cells = "".join(f'<td class="d-cell d-name">{n}</td>' for n in chunk) + "<td></td>" * (NAME_COLS - len(chunk))
+        rows.append(f"<td></td>{cells}<td></td>")
+    return rows
 
 
 def team_rows(teams):
-    rows = ['<td></td><td class="d-head">팀 (인원)</td><td class="d-head">웹 결과물 링크</td><td class="d-head">기록 공유 링크</td>']
+    rows = ['<td></td><td class="d-head" colspan="2">팀 (인원)</td><td class="d-head" colspan="2">웹 결과물 링크</td>'
+            '<td class="d-head" colspan="2">기록 공유 링크</td><td></td>']
     rows += [
-        f'<td></td><td class="d-cell">{team} ({", ".join(members.split())})</td>'
-        f'<td class="d-cell">{url(web)}</td><td class="d-cell">{url(record)}</td>'
+        f'<td></td><td class="d-cell d-team" colspan="2">{team} ({", ".join(members.split())})</td>'
+        f'<td class="d-cell" colspan="2">{url(web)}</td><td class="d-cell" colspan="2">{url(record)}</td><td></td>'
         for team, members, record, web in teams
     ]
     return rows
@@ -226,7 +234,8 @@ def part_href(slug, part):
 
 def part_buttons(slug):
     cells = "".join(
-        f'<td class="d-title part"><a href="{part_href(slug, key)}">{label}</a></td>' for key, label in PARTS.items()
+        f'<td class="d-title part" colspan="{NAME_COLS // 2}"><a href="{part_href(slug, key)}">{label}</a></td>'
+        for key, label in PARTS.items()
     )
     return f"<td></td>{cells}<td></td>"
 
@@ -239,16 +248,16 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
         "team": team_rows(PROJECTS[project]["팀"]),
     }
     rows = [
-        f'{HOME_CELLS[0]}<td class="d-band" colspan="3"></td>',
-        f"{HOME_CELLS[1]}" + "<td></td>" * 3,
-        f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="2">{plan}</td>'
+        f'{HOME_CELLS[0]}<td class="d-band" colspan="{NAME_COLS + 1}"></td>',
+        f"{HOME_CELLS[1]}" + "<td></td>" * (NAME_COLS + 1),
+        f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="{NAME_COLS}">{plan}</td>'
         + ('<td class="d-head">포스터</td>' if poster else "<td></td>"),
-        f'<td></td><td class="d-text" colspan="2">{inner(f_cell)}</td>' + (POSTER if poster else "<td></td>"),
-        "<td></td>" * 4,
+        f'<td></td><td class="d-text" colspan="{NAME_COLS}">{inner(f_cell)}</td>' + (POSTER if poster else "<td></td>"),
+        EMPTY_ROW,
         part_buttons(slug),
-        *(["<td></td>" * 4, *lists[part]] if part else []),
+        *([EMPTY_ROW, *lists[part]] if part else []),
     ]
-    return grid(rows) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
+    return grid(rows, WEEK_WIDTHS) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
 
 
 POSTER = (
