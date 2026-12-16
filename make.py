@@ -230,7 +230,7 @@ PARTS = {"solo": "개인", "team": "팀"}
 
 
 def part_href(slug, part):
-    return slug if part is None else f"{slug[:-5]}-{part}.html"
+    return slug if part == "solo" else f"{slug[:-5]}-{part}.html"
 
 
 def part_buttons(slug):
@@ -241,7 +241,7 @@ def part_buttons(slug):
     return f"<td></td>{cells}<td></td>"
 
 
-def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
+def week_page(week, date, plan_cell, f_cell, project, slug, part):
     plan = " ".join(text_of(plan_cell))
     poster = project == 1
     lists = {
@@ -253,18 +253,26 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
         f"{HOME_CELLS[1]}" + "<td></td>" * (NAME_COLS + 1),
         f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="{NAME_COLS}">{plan}</td>'
         + ('<td class="d-head">포스터</td>' if poster else "<td></td>"),
-        f'<td></td><td class="d-text" colspan="{NAME_COLS}">{inner(f_cell)}</td>' + (POSTER if poster else "<td></td>"),
+        f'<td></td><td class="d-text" colspan="{NAME_COLS}">{inner(f_cell)}</td>' + (POSTER[part] if poster else "<td></td>"),
         EMPTY_ROW,
         part_buttons(slug),
-        *([EMPTY_ROW, *lists[part]] if part else []),
+        EMPTY_ROW,
+        *lists[part],
     ]
     return grid(rows, WEEK_WIDTHS) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
 
 
-POSTER = (
-    '<td class="d-pic poster"><button class="thumb" data-kind="img" data-src="p1/poster.jpg" '
-    'title="시각디자인워크숍 30일 프로젝트 전시_개인"><img src="p1/poster.jpg" alt="전시 포스터"></button></td>'
-)
+def poster_cell(src, title):
+    return (
+        f'<td class="d-pic poster"><button class="thumb" data-kind="img" data-src="{src}" '
+        f'title="{title}"><img src="{src}" alt="{title}"></button></td>'
+    )
+
+
+POSTER = {
+    "solo": poster_cell("p1/poster.jpg", "시각디자인워크숍 30일 프로젝트 전시_개인"),
+    "team": poster_cell("p1/poster-team.jpg", "시각디자인워크숍 30일 프로젝트 전시_팀"),
+}
 
 
 def must(html, needle):
@@ -470,7 +478,7 @@ def build():
 def build_home(html):
     html = link_schedule(trim_schedule(html))
     for _, project, week, date, plan_cell, f_cell, slug in week_rows(html):
-        for part in (None, *PARTS):
+        for part in PARTS:
             out = part_href(slug, part)
             (HERE / out).write_text(page(week, week_page(week, date, plan_cell, f_cell, project, slug, part)), encoding="utf-8")
         print(slug)
