@@ -179,31 +179,6 @@ def file_cell(item, cls="d-pic"):
     )
 
 
-def p1_page():
-    people = load_p1()
-    webs = dict(PROJECTS[1]["개인"])
-    cols = max(len(p["files"]) for p in people)
-    pad = "<td></td>" * cols
-    rows = [
-        f'{HOME_CELLS[0]}<td class="d-band" colspan="{cols + 2}"></td>',
-        f"{HOME_CELLS[1]}<td></td><td></td>{pad}",
-        f'<td class="d-title">10주차 11/5</td><td class="d-title" colspan="2">목록과 분류 - 개인 발표</td>{pad}',
-        f'<td></td><td class="d-head">전시 포스터</td><td class="d-pic poster"><button class="thumb" data-kind="img" '
-        f'data-src="p1/poster.jpg" title="시각디자인워크숍 30일 프로젝트 전시_개인"><img src="p1/poster-t.jpg" alt="전시 포스터"></button></td>{pad}',
-        f"<td></td><td></td><td></td>{pad}",
-        f'<td></td><td class="d-head">이름</td><td class="d-head">웹 결과물 링크</td><td class="d-head" colspan="{cols}" style="text-align:left">발표 자료</td>',
-    ]
-    for person in people:
-        cells = "".join(file_cell(item) for item in person["files"])
-        rest = "<td></td>" * (cols - len(person["files"]))
-        rows.append(
-            f'<td></td><td class="d-cell">{room(person["name"], 1)}</td>'
-            f'<td class="d-cell">{url(webs.get(person["name"], ""))}</td>{cells}{rest}'
-        )
-    widths = (140, 90, 260, *([110] * cols))
-    return grid(rows, widths) + '<dialog id="zoom"></dialog><script src="zoom.js"></script>'
-
-
 def url(href):
     return f'<a class="go" target="_blank" href="{href}">{href}</a>' if href else ""
 
@@ -250,11 +225,19 @@ def week_page(week, date, plan_cell, f_cell, project):
         f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="3">{plan}</td>',
         f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
         "<td></td>" * 4,
+        *(POSTER_ROWS if project == 1 else []),
         *solo_rows(PROJECTS[project]["개인"], project),
         "<td></td>" * 4,
         *team_rows(PROJECTS[project]["팀"]),
     ]
-    return grid(rows)
+    return grid(rows) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
+
+
+POSTER_ROWS = [
+    '<td></td><td class="d-head">전시 포스터</td><td class="d-pic poster"><button class="thumb" data-kind="img" '
+    'data-src="p1/poster.jpg" title="시각디자인워크숍 30일 프로젝트 전시_개인"><img src="p1/poster-t.jpg" alt="전시 포스터"></button></td><td></td>',
+    "<td></td>" * 4,
+]
 
 
 def must(html, needle):
@@ -334,7 +317,7 @@ def page(name, body):
         f"<title>시각디자인워크숍2026{'' if name == '수업 일정' else ' · ' + name}</title>\n"
         f"{OG}"
         '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
-        f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(name)}\n</body>\n</html>\n"
+        f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(name)}\n<script src=\"fit.js\"></script>\n</body>\n</html>\n"
     )
 
 
@@ -385,9 +368,10 @@ def build():
             (HERE / ROOMS[project][person["name"]]).write_text(html, encoding="utf-8")
 
     shutil.copytree(SRC / "resources", HERE / "resources", dirs_exist_ok=True)
+    weeks = {}
     for name, href in TABS:
         if name == P1_TAB:
-            (HERE / href).write_text(page(name, p1_page()), encoding="utf-8")
+            (HERE / href).write_text(page(name, weeks["week-2.html"]), encoding="utf-8")
             print(href)
             continue
         html = (SRC / f"{name}.html").read_text(encoding="utf-8")
@@ -395,7 +379,8 @@ def build():
         if name == "수업 일정":
             html = link_schedule(trim_schedule(html))
             for _, project, week, date, plan_cell, f_cell, slug in week_rows(html):
-                (HERE / slug).write_text(page("수업 일정", week_page(week, date, plan_cell, f_cell, project)), encoding="utf-8")
+                weeks[slug] = week_page(week, date, plan_cell, f_cell, project)
+                (HERE / slug).write_text(page("수업 일정", weeks[slug]), encoding="utf-8")
                 print(slug)
             html = renumber(home_cells(link_weeks(html)))
         (HERE / href).write_text(page(name, html), encoding="utf-8")
