@@ -170,6 +170,8 @@ def p1_page():
         f'{HOME_CELLS[0]}<td class="d-band" colspan="{cols + 2}"></td>',
         f"{HOME_CELLS[1]}<td></td><td></td>{pad}",
         f'<td class="d-title">10주차 11/5</td><td class="d-title" colspan="2">목록과 분류 - 개인 발표</td>{pad}',
+        f'<td></td><td class="d-head">전시 포스터</td><td class="d-pic poster"><button class="thumb" data-kind="img" '
+        f'data-src="p1/poster.jpg" title="시각디자인워크숍 30일 프로젝트 전시_개인"><img src="p1/poster-t.jpg" alt="전시 포스터"></button></td>{pad}',
         f"<td></td><td></td><td></td>{pad}",
         f'<td></td><td class="d-head">이름</td><td class="d-head">웹 결과물 링크</td><td class="d-head" colspan="{cols}" style="text-align:left">발표 자료</td>',
     ]

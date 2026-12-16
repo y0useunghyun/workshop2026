@@ -1,4 +1,6 @@
 const zoom = document.querySelector("#zoom");
+const formula = document.querySelector(".fx span:last-child");
+const sheetTitle = formula.textContent;
 
 function fill(button) {
   const kind = button.dataset.kind;
@@ -27,11 +29,19 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest(".thumb");
   if (button) {
     zoom.replaceChildren(...fill(button));
-    zoom.showModal();
+    formula.textContent = button.title;
+    zoom.show();
     zoom.scrollTop = 0;
     return;
   }
-  if (zoom.open && !event.target.closest("video, pre")) zoom.close();
+  if (zoom.open && !event.target.closest("video, pre, .top")) zoom.close();
 });
 
-zoom.addEventListener("close", () => zoom.replaceChildren());
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && zoom.open) zoom.close();
+});
+
+zoom.addEventListener("close", () => {
+  zoom.replaceChildren();
+  formula.textContent = sheetTitle;
+});
