@@ -189,7 +189,7 @@ def room(name, project=1):
 
 
 def solo_rows(sites, project):
-    rows = ['<td></td><td class="d-head">개인</td><td class="d-head">웹 결과물 링크</td><td></td>']
+    rows = ['<td></td><td class="d-head">이름</td><td class="d-head">웹 결과물 링크</td><td></td>']
     webs = dict(sites)
     names = list(ROOMS[project])
     rows += [f'<td></td><td class="d-cell">{room(n, project)}</td><td class="d-cell">{url(webs.get(n, ""))}</td><td></td>' for n in names]
