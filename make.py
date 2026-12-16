@@ -1,0 +1,290 @@
+import re
+import shutil
+from pathlib import Path
+
+HERE = Path(__file__).parent
+SRC = HERE.parent.parent.parent / "raw/project-logs/시각디자인워크숍-시트/html"
+
+TABS = [
+    ("수업 일정", "index.html"),
+    ("30일 프로젝트(2)-개인", "30-2-solo.html"),
+    ("30일 프로젝트(2)-팀", "30-2-team.html"),
+    ("웹사이트", "website.html"),
+    ("시각워크숍룸", "room.html"),
+    ("30일 기록(1)-개인", "30-1-solo.html"),
+    ("리딩룸", "reading.html"),
+    ("30일 기록(1)-팀", "30-1-team.html"),
+    ("are.na", "arena.html"),
+]
+
+DRIVE = '<span style="text-decoration:underline;text-decoration-skip-ink:none;-webkit-text-decoration-skip:none;color:#1155cc;"><a target="_blank" href="https://drive.google.com/drive/u/0/folders/11LTPZW-NUqvMhpfjsm6TAnwg4sJvDVn2">공유 드라이브</a></span>'
+WEEK6_SUBMIT = (
+    "- " + DRIVE + "에 &lt;00 조&gt; 폴더를 만든 후, 그 폴더 안에 &lt;00조-30일 프로젝트-아카이브&gt; 폴더를 만든다.<br><br>"
+    "- 아카이브 작업(온라인)과 인쇄물 pdf/jpg/png(형식 모두 허용)을 10/8(목요일) 자정까지 각 조의 공유 드라이브 &lt;00조-30일 프로젝트-아카이브&gt; 폴더에 제출한다.<br><br>"
+    " -아카이브 작업은 공유스프레드시트의 탭 &lt;30일 기록-팀&gt; 에 적은 링크로 대체한다. 링크 및 자료 보완이 필요할 경우 제출일인 10/8 자정까지 보완한다."
+)
+
+REMOVE = [
+    "문의 soihongschool@gmail.com",
+    '<br><br><span style="text-decoration:line-through;">부록1: 30일 기록에 마찰을 추가하기</span>',
+    "<br><br>" + WEEK6_SUBMIT,
+    WEEK6_SUBMIT,
+    '<br><br><span style="color:#9900ff;">- 30일 프로젝트(1)-팀 발표한 결과물과 자료를',
+    "특강 진행으로 12/3 목요일 수업 없음 --&gt; 12/4 버드콜",
+]
+
+CLEAR_CELL = [
+    "&lt;개인-목록과 분류&gt;",
+    "[30일 프로젝트-팀-2]",
+    "[30일 프로젝트-개인-2]",
+    "시각디자인워크숍 구글 드라이브",
+]
+
+LINKS = [
+    (">30일 프로젝트—실행과 기록<", "30일 프로젝트—실행과 기록", "30-1-solo.html"),
+    (">30일 프로젝트—결과 공유<", "30일 프로젝트—결과 공유", "30-1-team.html"),
+    ("30일  프로젝트(1)- 팀 발표", "30일  프로젝트(1)- 팀 발표", "30-1-team.html"),
+    ("- 30일 프로젝트(1) 개인 발표 준비", "30일 프로젝트(1) 개인 발표 준비", "30-1-solo.html"),
+    ('rowspan="3">목록과 분류<', "목록과 분류", "website.html"),
+    (">30일 프로젝트(2)-실행과 기록과 수정과 결과와 아카이브와 디자인<", "30일 프로젝트(2)-실행과 기록과 수정과 결과와 아카이브와 디자인", "30-2-team.html"),
+    (">30일 프로젝트(2)-팀</span>", "30일 프로젝트(2)-팀", "30-2-team.html"),
+    ("30일 프로젝트(2)-개인 (2026", "30일 프로젝트(2)-개인", "30-2-solo.html"),
+    ('class="s6">리딩룸<', "리딩룸", "reading.html"),
+    (">스프레드시트 개인 방 만들기<", "스프레드시트 개인 방 만들기", "room.html"),
+    (">시각 워크숍 룸(자신의 방과 체크리스트)", "시각 워크숍 룸(자신의 방과 체크리스트)", "room.html"),
+    (">아레나 사용 익히기<", "아레나 사용 익히기", "arena.html"),
+]
+
+
+PROJECTS = {
+    1: {
+        "개인": [
+            ("박석근", "https://africanmasks.netlify.app/"),
+            ("송명선", "https://m0y2e0ng.github.io/Prideandprejudice/"),
+            ("박서현", "https://22557020-parkseohyun.github.io/eyemiru-30days/"),
+            ("유승현", "https://y0useunghyun.github.io/30daybook/"),
+            ("이효정", "https://shaky-swing-02176297.figma.site/"),
+            ("최수아", "https://balsam-protocol-696.notion.site/30-3d80219a055f80d9aec5f8d4d2df8261"),
+            ("이하늘", "https://stunning-creponne-3f5e10.netlify.app"),
+            ("박민욱", "https://www.figma.com/design/97A6B6y2HFI1Zgh9ER0aP5/?node-id=0-1"),
+        ],
+        "팀": [
+            ("1조", "민다영 최우진 유성현 조은조 이하늘", "https://drive.google.com/drive/folders/19hj6D5EJ1vay3q88ZDeV2-XvouqNXqwZ", ""),
+            ("2조", "송명선 권호준 박민욱 박찬혁 한주희", "https://drive.google.com/drive/folders/1SQgW40hRyT-DaXbmVQ6kvAPA7waHNpLS", "https://jackcube02.github.io/sorimadang/"),
+            ("3조", "박서현 최수아 김효빈 최주연 유은지", "https://drive.google.com/drive/folders/1-tUXI5UFkbSTAx2tkrNcQDoZftBl-cyU", ""),
+            ("4조", "김태환 임혜진 박석근 강은후 이효정", "https://docs.google.com/spreadsheets/d/1tBjbYNDizhllXu_D35ctBX7tgD3XalAXVhevC6nY1GY/edit", ""),
+            ("5조", "김희연 김지현 진혜린 임이지 유승현", "https://docs.google.com/spreadsheets/d/1x88sEGUsmieYx8x5nKIm59pF1FZxfOcqv7nrtIvxZNE/edit", "https://y0useunghyun.github.io/workshop/"),
+            ("6조", "손승재 정채영 임세은 최서빈 이하린", "https://drive.google.com/drive/folders/1ysH87v5-vSSzZ5FVd2QIUz_K2Ls46nuP", ""),
+            ("7조", "안연미 양예슬 강물결 차정은 신하연", "https://docs.google.com/spreadsheets/d/16goAxdZpYXym7uOuZjgj8MQFI_U_qJe0MUS8KK9709k/edit", ""),
+        ],
+    },
+    2: {
+        "개인": [],
+        "팀": [
+            ("1팀", "유승현 강물결 최서빈 이하린 신하연", "https://drive.google.com/drive/folders/160oGpkRqV9HNaOj572apffHyqr9aG7k3", "https://youseunghyun.com/workshop2-piece/"),
+            ("2팀", "박민욱 최수아 최우진 조은조 김지현", "https://drive.google.com/drive/folders/1qLuK-9QsXH9SN2PHNT1P6isRtAVNomlD", "https://claude.ai/artifact/KMek2qoxKqXdhSnrf1yHUR#home"),
+            ("3팀", "민다영 박서현 강은후 유은지 임이지", "https://docs.google.com/spreadsheets/d/1ZpExMY4eyNcIxpU3uXKikbBN6CnoPWW6RUrgSR3_6B4/edit", "https://jhbt3984.github.io/Forgotten-Matters/archiving.html"),
+            ("4팀", "임혜진 양예슬 김태환 차정은 박찬혁", "https://docs.google.com/spreadsheets/d/1-J6UQz3l0Ddkc0vS1CWH3MAn_2fkhtfcQRTHIatIWVk/edit", ""),
+            ("5팀", "김희연 송명선 이효정 안연미 진혜린", "https://docs.google.com/spreadsheets/d/15jmGics9RYcgKrMvkVVFvBs3keHHjZjp9rw1OZwmxGQ/edit", ""),
+            ("6팀", "유성현 박석근 김효빈 손승재 이하늘", "https://drive.google.com/drive/folders/11ETQXF_0B09UlUDThL2QTFYAogUckgXQ", ""),
+            ("7팀", "한주희 최주연 임세은 권호준 정채영", "https://docs.google.com/spreadsheets/d/1XlQtk5XQCvFyucUBYBFAYH4jVqU1dTmNwctOl1am88M/edit", ""),
+        ],
+    },
+}
+
+WEEK_ROWS = {4: 1, 12: 2}
+NO_D_COLUMN = {10, 11}
+
+
+def text_of(cell):
+    return re.sub(r"<[^>]+>", " ", cell).split()
+
+
+def week_rows(html):
+    for row_id, project in WEEK_ROWS.items():
+        m = re.search(rf'<tr><th id="0R{row_id}".*?</th>(.*?)</tr>', html, re.S)
+        tds = re.findall(r"<td[^>]*>.*?</td>", m.group(1), re.S)
+        f = 4 if row_id in NO_D_COLUMN else 5
+        week = " ".join(text_of(tds[1]))
+        slug = "week-" + (re.match(r"\d+", week).group(0) if week[0].isdigit() else "makeup") + ".html"
+        yield row_id, project, week, " ".join(text_of(tds[2])), tds[f - 1], tds[f], slug
+
+
+def link_weeks(html):
+    for row_id, _, week, _, _, f_cell, slug in week_rows(html):
+        button = f'<a class="cell-link" href="{slug}" aria-label="{week} 수업 내용과 지침"></a></td>'
+        opened = re.sub(r'^<td( class="([^"]*)")?', lambda m: f'<td class="{m.group(2) or ""} cell-btn"', f_cell)
+        html = html.replace(f_cell, opened[: -len("</td>")] + button, 1)
+    return html
+
+
+def inner(cell):
+    return re.sub(r"^<td[^>]*>|</td>$", "", cell)
+
+
+def grid(rows):
+    head = (
+        '<th id="0C0" style="width:140px;">A</th><th id="0C1" style="width:400px;">B</th>'
+        '<th id="0C2" style="width:330px;">C</th><th id="0C3" style="width:330px;">D</th>'
+    )
+    body = "".join(f'<tr><th id="0R{i}"><div>{i + 1}</div></th>{cells}</tr>' for i, cells in enumerate(rows))
+    return (
+        '<div class="ritz grid-container" dir="ltr"><table class="waffle grid-minimized" cellspacing="0" cellpadding="0">'
+        f'<thead><tr><th class="row-header freezebar-vertical-handle"></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+    )
+
+
+def url(href):
+    return f'<a class="go" target="_blank" href="{href}">{href}</a>' if href else ""
+
+
+def solo_rows(sites):
+    rows = ['<td></td><td class="d-head">개인</td><td class="d-head">웹 결과물 링크</td><td></td>']
+    rows += [f'<td></td><td class="d-cell">{name}</td><td class="d-cell">{url(href)}</td><td></td>' for name, href in sites]
+    return rows if sites else rows + ["<td></td>" * 4]
+
+
+def team_rows(teams):
+    rows = ['<td></td><td class="d-head">팀 (인원)</td><td class="d-head">웹 결과물 링크</td><td class="d-head">기록 공유 링크</td>']
+    rows += [
+        f'<td></td><td class="d-cell">{team} ({", ".join(members.split())})</td>'
+        f'<td class="d-cell">{url(web)}</td><td class="d-cell">{url(record)}</td>'
+        for team, members, record, web in teams
+    ]
+    return rows
+
+
+HOME_CELLS = [
+    '<td class="s0 home home-1"><a href="index.html">시각디자인워크숍</a></td>',
+    '<td class="s0 home home-2"><a href="index.html">2026년 2학기</a></td>',
+]
+
+
+def home_cells(html):
+    html = html.replace('<td class="s0">시각디자인워크숍</td>', HOME_CELLS[0], 1)
+    return html.replace('<td class="s0">2026년 2학기</td>', HOME_CELLS[1], 1)
+
+
+def week_page(week, date, plan_cell, f_cell, project):
+    plan = " ".join(text_of(plan_cell))
+    rows = [
+        f'{HOME_CELLS[0]}<td class="d-band" colspan="3"></td>',
+        f"{HOME_CELLS[1]}" + "<td></td>" * 3,
+        f'<td class="d-title">{week} {date}</td><td class="d-title" colspan="3">{plan}</td>',
+        f'<td></td><td class="d-text" colspan="3">{inner(f_cell)}</td>',
+        "<td></td>" * 4,
+        *solo_rows(PROJECTS[project]["개인"]),
+        "<td></td>" * 4,
+        *team_rows(PROJECTS[project]["팀"]),
+    ]
+    return grid(rows)
+
+
+def must(html, needle):
+    if needle not in html:
+        raise SystemExit(f"원본에서 못 찾음: {needle[:60]}")
+
+
+def trim_schedule(html):
+    for needle in REMOVE:
+        must(html, needle)
+        if needle.startswith('<br><br><span style="color:#9900ff;">'):
+            html = re.sub(re.escape(needle) + r".*?기록해둔다\.</span>", "", html, flags=re.S)
+        else:
+            html = html.replace(needle, "", 1)
+    for marker in CLEAR_CELL:
+        must(html, marker)
+        html = re.sub(r"(<td[^>]*>)(?:(?!</td>).)*?" + re.escape(marker) + r".*?(</td>)", r"\1\2", html, flags=re.S)
+    html = re.sub(r'<tr><th id="0R6".*?</tr>', "", html, flags=re.S)
+    return html
+
+
+def link_schedule(html):
+    for context, text, href in LINKS:
+        must(html, context)
+        linked = context.replace(text, f'<a class="go" href="{href}">{text}</a>')
+        html = html.replace(context, linked)
+    return html
+
+
+def renumber(html):
+    count = iter(range(1, 10000))
+    return re.sub(r'(<th id="0R\d+"[^>]*><div[^>]*>)\d+(</div>)', lambda m: f"{m.group(1)}{next(count)}{m.group(2)}", html)
+
+
+MIN_COLS = 26
+MIN_ROWS = 100
+
+
+def col_name(n):
+    name = ""
+    n += 1
+    while n:
+        n, r = divmod(n - 1, 26)
+        name = chr(65 + r) + name
+    return name
+
+
+def pad_row(row, extra):
+    cell = '<td class="freezebar-cell"></td>' if "freezebar-cell" in row else "<td></td>"
+    return row[: -len("</tr>")] + cell * extra + "</tr>"
+
+
+def pad_grid(html):
+    cols = len(re.findall(r'<th id="\d+C\d+"', html))
+    extra = max(MIN_COLS - cols, 0)
+    heads = "".join(f'<th style="width:100px;">{col_name(i)}</th>' for i in range(cols, cols + extra))
+    html = html.replace("</tr></thead>", heads + "</tr></thead>", 1)
+    head, body = html.split("</thead>", 1)
+    body = re.sub(r"<tr>.*?</tr>", lambda m: pad_row(m.group(0), extra), body, flags=re.S)
+    last = max(int(n) for n in re.findall(r"<th[^>]*><div[^>]*>(\d+)</div></th>", body))
+    blank = "<td></td>" * (cols + extra)
+    rows = "".join(f"<tr><th><div>{n}</div></th>{blank}</tr>" for n in range(last + 1, MIN_ROWS + 1))
+    return head + "</thead>" + body.replace("</tbody>", rows + "</tbody>", 1)
+
+
+def tabbar(current):
+    items = "".join(
+        f'<a href="{href}"{" aria-current=\"page\"" if name == current else ""}>{name}</a>' for name, href in TABS
+    )
+    return f'<nav class="tabs">{items}</nav>'
+
+
+def page(name, body):
+    return (
+        '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>시각디자인워크숍 2026 · {name}</title>\n"
+        '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
+        f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(name)}\n</body>\n</html>\n"
+    )
+
+
+MENUS = ["파일", "수정", "보기", "삽입", "서식", "데이터", "도구", "도움말"]
+HEADER = (
+    '<header class="top">'
+    '<div class="doc"><a class="mark" href="index.html">KW</a>'
+    '<div><h1>계원-시각디자인워크숍(2026)</h1>'
+    f'<ul class="menu">{"".join(f"<li>{m}</li>" for m in MENUS)}</ul></div></div>'
+    '<div class="fx"><span class="cell">A1</span><span class="fx-sign">fx</span><span>시각디자인워크숍</span></div>'
+    "</header>"
+)
+
+
+def build():
+    shutil.copytree(SRC / "resources", HERE / "resources", dirs_exist_ok=True)
+    for name, href in TABS:
+        html = (SRC / f"{name}.html").read_text(encoding="utf-8")
+        html = html.replace('<meta http-equiv="Content-Type" content="text/html; charset=utf-8">', "")
+        if name == "수업 일정":
+            html = link_schedule(trim_schedule(html))
+            for _, project, week, date, plan_cell, f_cell, slug in week_rows(html):
+                (HERE / slug).write_text(page("수업 일정", week_page(week, date, plan_cell, f_cell, project)), encoding="utf-8")
+                print(slug)
+            html = renumber(home_cells(link_weeks(html)))
+        (HERE / href).write_text(page(name, html), encoding="utf-8")
+        print(href)
+
+
+if __name__ == "__main__":
+    build()
