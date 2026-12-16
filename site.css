@@ -22,6 +22,7 @@ main { position: fixed; top: 96px; left: 0; right: 0; bottom: 40px; overflow: au
 }
 .fx .cell { width: 84px; padding-left: 12px; border-right: 1px solid #e3e3e3 }
 .fx-sign { padding: 0 12px; color: #9aa0a6; font-style: italic }
+.fx > span:last-child { flex: 1; min-width: 0; padding-right: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
 .ritz .waffle a.go { color: #1155cc; text-decoration: underline }
 a:hover { text-decoration: none }
@@ -37,7 +38,7 @@ a:hover { text-decoration: none }
 .tabs a[aria-current], .tabs a[aria-current]:visited { background: #e1e9f7; color: #0b57d0; font-weight: 600 }
 
 
-.ritz .waffle td.cell-btn { position: relative; cursor: pointer; background-color: #c9daf8; box-shadow: inset 0 0 0 2px #1155cc }
+.ritz .waffle td.cell-btn { position: relative; cursor: pointer; background-color: #c7b8ff }
 .cell-link { position: absolute; inset: 0 }
 .ritz .waffle td.part a:link, .ritz .waffle td.part a:visited { color: #000; text-decoration: underline }
 .ritz .waffle td.cell-btn a.go { position: relative; z-index: 1 }
@@ -84,3 +85,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
   .doc h1 { font-size: 16px }
   .menu { gap: 10px; font-size: 13px }
 }
+
+.ritz .waffle td.sel { position: relative; box-shadow: inset 0 0 0 2px #1a73e8 }
+.ritz .waffle td.sel::after {
+  content: ""; position: absolute; right: 0; bottom: 0; width: 5px; height: 5px;
+  background: #1a73e8; border: 1px solid #fff;
+}
+.ritz .waffle th.sel-head { background: #d3e3fd; color: #0b57d0; font-weight: 600 }
