@@ -1,5 +1,6 @@
 body { margin: 0; background: #fff }
 main { position: fixed; top: 96px; left: 0; right: 0; bottom: 40px; overflow: auto }
+.ritz.grid-container { overflow-anchor: none }
 
 .top {
   position: fixed; top: 0; left: 0; right: 0; height: 96px; z-index: 10;
