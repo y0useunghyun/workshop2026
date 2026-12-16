@@ -226,8 +226,8 @@ def part_href(slug, part):
 
 def part_buttons(slug, part):
     cells = "".join(
-        f'<td class="d-head part">{label}</td>' if key == part
-        else f'<td class="cell-btn part"><a class="go" href="{part_href(slug, key)}">{label}</a></td>'
+        f'<td class="d-title part">{label}</td>' if key == part
+        else f'<td class="d-title part"><a href="{part_href(slug, key)}">{label}</a></td>'
         for key, label in PARTS.items()
     )
     return f"<td></td>{cells}<td></td>"
