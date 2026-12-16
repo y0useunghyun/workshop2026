@@ -313,10 +313,22 @@ def page(name, body):
         '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>시각디자인워크숍2026{'' if name == '수업 일정' else ' · ' + name}</title>\n"
+        f"{OG}"
         '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
         f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(name)}\n</body>\n</html>\n"
     )
 
+
+SITE = "https://youseunghyun.com/2.2workshop/"
+OG = (
+    '<meta property="og:type" content="website">\n'
+    '<meta property="og:title" content="시각디자인워크숍2026">\n'
+    '<meta property="og:description" content="계원 시각디자인워크숍 2026년 2학기, 수업 시트를 그대로 웹으로">\n'
+    f'<meta property="og:url" content="{SITE}">\n'
+    f'<meta property="og:image" content="{SITE}og.png">\n'
+    '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+    '<meta name="twitter:card" content="summary_large_image">\n'
+)
 
 MENUS = ["파일", "수정", "보기", "삽입", "서식", "데이터", "도구", "도움말"]
 HEADER = (
