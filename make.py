@@ -7,11 +7,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 SRC = HERE.parent.parent.parent / "raw/project-logs/시각디자인워크숍-시트/html"
 
-P1_TAB = "30일 프로젝트(1)-개인"
-
 TABS = [
     ("수업 일정", "index.html"),
-    (P1_TAB, "p1-solo.html"),
     ("30일 프로젝트(2)-개인", "30-2-solo.html"),
     ("30일 프로젝트(2)-팀", "30-2-team.html"),
     ("웹사이트", "website.html"),
@@ -340,14 +337,14 @@ def tabbar(current):
     return f'<nav class="tabs">{items}</nav>'
 
 
-def page(name, body):
+def page(name, body, tab=None):
     return (
         '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>시각디자인워크숍2026{'' if name == '수업 일정' else ' · ' + name}</title>\n"
         f"{OG}"
         '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
-        f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(name)}\n<script src=\"fit.js\"></script>\n</body>\n</html>\n"
+        f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(tab)}\n<script src=\"fit.js\"></script>\n</body>\n</html>\n"
     )
 
 
@@ -460,25 +457,25 @@ def build():
             (HERE / ROOMS[project][person["name"]]).write_text(html, encoding="utf-8")
 
     shutil.copytree(SRC / "resources", HERE / "resources", dirs_exist_ok=True)
-    weeks = {}
     for name, href in TABS:
-        if name == P1_TAB:
-            (HERE / href).write_text(page(name, weeks["week-2-solo.html"]), encoding="utf-8")
-            print(href)
-            continue
         html = (SRC / f"{name}.html").read_text(encoding="utf-8")
         html = html.replace('<meta http-equiv="Content-Type" content="text/html; charset=utf-8">', "")
         if name == "수업 일정":
-            html = link_schedule(trim_schedule(html))
-            for _, project, week, date, plan_cell, f_cell, slug in week_rows(html):
-                for part in (None, *PARTS):
-                    out = part_href(slug, part)
-                    weeks[out] = week_page(week, date, plan_cell, f_cell, project, slug, part)
-                    (HERE / out).write_text(page("수업 일정", weeks[out]), encoding="utf-8")
-                print(slug)
-            html = renumber(home_cells(link_weeks(html)))
-        (HERE / href).write_text(page(name, html), encoding="utf-8")
+            build_home(html)
+            continue
+        (HERE / href).write_text(page(name, html, tab=name), encoding="utf-8")
         print(href)
+
+
+def build_home(html):
+    html = link_schedule(trim_schedule(html))
+    for _, project, week, date, plan_cell, f_cell, slug in week_rows(html):
+        for part in (None, *PARTS):
+            out = part_href(slug, part)
+            (HERE / out).write_text(page(week, week_page(week, date, plan_cell, f_cell, project, slug, part)), encoding="utf-8")
+        print(slug)
+    (HERE / "index.html").write_text(page("수업 일정", renumber(home_cells(link_weeks(html))), tab="수업 일정"), encoding="utf-8")
+    print("index.html")
 
 
 if __name__ == "__main__":
