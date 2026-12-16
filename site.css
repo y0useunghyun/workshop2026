@@ -73,7 +73,8 @@ a:hover { text-decoration: none }
 }
 .ritz .waffle td.d-pic.big { height: 180px }
 .d-pic.big .thumb img { max-width: 288px; max-height: 172px }
-.ritz .waffle td.d-pic.poster { height: auto; padding: 8px }
+.ritz .waffle td.d-pic.poster { position: relative; overflow: visible; padding: 0; vertical-align: top }
+.d-pic.poster .thumb { position: absolute; top: 8px; left: 0; right: 0; z-index: 1 }
 .d-pic.poster .thumb img { max-width: 314px; max-height: 440px }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
