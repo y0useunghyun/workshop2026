@@ -254,7 +254,7 @@ def page(name, body):
     return (
         '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>시각디자인워크숍 2026 · {name}</title>\n"
+        f"<title>시각디자인워크숍2026{'' if name == '수업 일정' else ' · ' + name}</title>\n"
         '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
         f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(name)}\n</body>\n</html>\n"
     )
