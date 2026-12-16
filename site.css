@@ -79,7 +79,6 @@ a:hover { text-decoration: none }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 
 @media (max-width: 760px) {
-  .ritz .waffle { zoom: .6 }
   .doc h1 { font-size: 16px }
   .menu { gap: 10px; font-size: 13px }
 }

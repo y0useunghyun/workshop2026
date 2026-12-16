@@ -344,7 +344,7 @@ def page(name, body, tab=None):
         f"<title>시각디자인워크숍2026{'' if name == '수업 일정' else ' · ' + name}</title>\n"
         f"{OG}"
         '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
-        f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(tab)}\n<script src=\"fit.js\"></script>\n</body>\n</html>\n"
+        f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(tab)}\n</body>\n</html>\n"
     )
 
 
