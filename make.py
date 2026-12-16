@@ -224,11 +224,9 @@ def part_href(slug, part):
     return slug if part is None else f"{slug[:-5]}-{part}.html"
 
 
-def part_buttons(slug, part):
+def part_buttons(slug):
     cells = "".join(
-        f'<td class="d-title part">{label}</td>' if key == part
-        else f'<td class="d-title part"><a href="{part_href(slug, key)}">{label}</a></td>'
-        for key, label in PARTS.items()
+        f'<td class="d-title part"><a href="{part_href(slug, key)}">{label}</a></td>' for key, label in PARTS.items()
     )
     return f"<td></td>{cells}<td></td>"
 
@@ -247,7 +245,7 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
         + ('<td class="d-head">포스터</td>' if poster else "<td></td>"),
         f'<td></td><td class="d-text" colspan="2">{inner(f_cell)}</td>' + (POSTER if poster else "<td></td>"),
         "<td></td>" * 4,
-        part_buttons(slug, part),
+        part_buttons(slug),
         *(["<td></td>" * 4, *lists[part]] if part else []),
     ]
     return grid(rows) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
