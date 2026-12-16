@@ -220,16 +220,20 @@ def home_cells(html):
 PARTS = {"solo": "개인", "team": "팀"}
 
 
+def part_href(slug, part):
+    return slug if part == "solo" else f"{slug[:-5]}-{part}.html"
+
+
 def part_buttons(slug, part):
     cells = "".join(
         f'<td class="d-head part">{label}</td>' if key == part
-        else f'<td class="cell-btn part"><a class="go" href="{slug[:-5]}-{key}.html">{label}</a></td>'
+        else f'<td class="cell-btn part"><a class="go" href="{part_href(slug, key)}">{label}</a></td>'
         for key, label in PARTS.items()
     )
     return f"<td></td>{cells}<td></td>"
 
 
-def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
+def week_page(week, date, plan_cell, f_cell, project, slug, part):
     plan = " ".join(text_of(plan_cell))
     poster = project == 1 and part == "solo"
     lists = {
@@ -244,7 +248,8 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
         f'<td></td><td class="d-text" colspan="2">{inner(f_cell)}</td>' + (POSTER if poster else "<td></td>"),
         "<td></td>" * 4,
         part_buttons(slug, part),
-        *(["<td></td>" * 4, *lists[part]] if part else []),
+        "<td></td>" * 4,
+        *lists[part],
     ]
     return grid(rows) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if project == 1 else "")
 
@@ -386,7 +391,7 @@ def build():
     weeks = {}
     for name, href in TABS:
         if name == P1_TAB:
-            (HERE / href).write_text(page(name, weeks["week-2-solo.html"]), encoding="utf-8")
+            (HERE / href).write_text(page(name, weeks["week-2.html"]), encoding="utf-8")
             print(href)
             continue
         html = (SRC / f"{name}.html").read_text(encoding="utf-8")
@@ -394,8 +399,8 @@ def build():
         if name == "수업 일정":
             html = link_schedule(trim_schedule(html))
             for _, project, week, date, plan_cell, f_cell, slug in week_rows(html):
-                for part in (None, *PARTS):
-                    out = slug if part is None else f"{slug[:-5]}-{part}.html"
+                for part in PARTS:
+                    out = part_href(slug, part)
                     weeks[out] = week_page(week, date, plan_cell, f_cell, project, slug, part)
                     (HERE / out).write_text(page("수업 일정", weeks[out]), encoding="utf-8")
                 print(slug)
