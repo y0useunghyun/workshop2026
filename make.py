@@ -158,6 +158,9 @@ def people(project):
 ROOM_PREFIX = {1: "room", 2: "room2"}
 ROOM_TITLE = {1: "30일 프로젝트(1)-개인 · 목록과 분류", 2: "30일 프로젝트(2)-개인"}
 ROOM_TAB = {1: "30일 프로젝트(1)-개인", 2: "30일 프로젝트(2)-개인"}
+TEAM_PREFIX = {1: "team", 2: "team2"}
+TEAM_TITLE = {1: "30일 프로젝트(1)-팀", 2: "30일 프로젝트(2)-팀"}
+TEAM_TAB = {1: "30일 기록(1)-팀", 2: "30일 프로젝트(2)-팀"}
 ROOMS = {k: {p["name"]: f"{ROOM_PREFIX[k]}-{i:02d}.html" for i, p in enumerate(people(k), 1)} for k in (1, 2)}
 
 
@@ -173,6 +176,8 @@ def file_cell(item, cls="d-pic"):
         return f'<td class="d-cell"><button class="thumb" data-kind="text" data-text="{text}" title="{name}">{name}</button></td>'
     unit = {"pdf": "쪽", "folder": "장"}.get(kind)
     pages = f" · {len(item['src'])}{unit}" if unit and len(item["src"]) > 1 else ""
+    if item.get("total", 0) > len(item["src"]):
+        pages = f" · 앞 {len(item['src'])}쪽 / 전체 {item['total']}쪽"
     return (
         f'<td class="{cls}"><button class="thumb" data-kind="{kind}" data-src="{" ".join(item["src"])}" title="{name}{pages}">'
         f'<img loading="lazy" src="{item["thumb"]}" alt="{name}"></button></td>'
@@ -193,25 +198,24 @@ WEEK_WIDTHS = (140, *[122] * NAME_COLS, 330)
 EMPTY_ROW = "<td></td>" * (NAME_COLS + 2)
 
 
-def solo_rows(project):
-    names = [room(n, project) for n in ROOMS[project]]
-    rows = [f'<td></td><td class="d-head" colspan="{NAME_COLS}">이름</td><td></td>']
-    for i in range(0, len(names), NAME_COLS):
-        chunk = names[i:i + NAME_COLS]
-        cells = "".join(f'<td class="d-cell d-name">{n}</td>' for n in chunk) + "<td></td>" * (NAME_COLS - len(chunk))
-        rows.append(f"<td></td>{cells}<td></td>")
-    return rows
-
-
-def team_rows(teams):
-    rows = ['<td></td><td class="d-head" colspan="2">팀 (인원)</td><td class="d-head" colspan="2">웹 결과물 링크</td>'
-            '<td class="d-head" colspan="2">기록 공유 링크</td><td></td>']
-    rows += [
-        f'<td></td><td class="d-cell d-team" colspan="2">{team} ({", ".join(members.split())})</td>'
-        f'<td class="d-cell" colspan="2">{url(web)}</td><td class="d-cell" colspan="2">{url(record)}</td><td></td>'
-        for team, members, record, web in teams
+def list_rows(label, links):
+    rest = "<td></td>" * NAME_COLS
+    return [f'<td></td><td class="d-head">{label}</td>{rest}'] + [
+        f'<td></td><td class="d-cell d-name">{x}</td>{rest}' for x in links
     ]
-    return rows
+
+
+def solo_rows(project):
+    return list_rows("이름", [room(n, project) for n in ROOMS[project]])
+
+
+def team_href(project, i):
+    return f"{TEAM_PREFIX[project]}-{i:02d}.html"
+
+
+def team_rows(project):
+    teams = PROJECTS[project]["팀"]
+    return list_rows("팀", [f'<a class="go" href="{team_href(project, i)}">{t[0]}</a>' for i, t in enumerate(teams, 1)])
 
 
 HOME_CELLS = [
@@ -245,7 +249,7 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part=None):
     poster = project == 1
     lists = {
         "solo": solo_rows(project),
-        "team": team_rows(PROJECTS[project]["팀"]),
+        "team": team_rows(project),
     }
     rows = [
         f'{HOME_CELLS[0]}<td class="d-band" colspan="{NAME_COLS + 1}"></td>',
@@ -387,8 +391,70 @@ def room_page(person, project=1):
     return grid(rows, (140, 300, 300)) + '<dialog id="zoom"></dialog><script src="zoom.js"></script>'
 
 
+FOLDER = "https://drive.google.com/drive/folders/"
+TEAM_DRIVE = {
+    1: {
+        1: FOLDER + "16IfDCtcREO09_kTUPilbmdhIh5GDFCbg",
+        3: FOLDER + "1i4jTo586Sn7cPXemfE3ntzjVamY8luBA",
+        4: FOLDER + "1CYCqSl0dR5ufvbOTcIUg9hLwGtdLBGW6",
+        5: FOLDER + "1cJuTcDAKcZKvu1tkAufrEecfxswwQND6",
+        6: FOLDER + "1XX533GgQ3U_p4O4V3H-YAZdhZY1rvV3n",
+        7: FOLDER + "1GBP9llmXLgE1PaSNpv0p3_ROzAlJI17W",
+    },
+    2: {
+        1: FOLDER + "1ZibsGrkhJaiSF3DxptNPwrdkFCi0WpXE",
+        2: FOLDER + "1axVBMhJKPzemPZOi6XL159q7oFwh1xF0",
+        3: FOLDER + "1i0efiPP2gx1ruFNBgICrR47aSvNFCSUm",
+        4: FOLDER + "1Luim67uPt1mt5APPFuUWqfgOb3fr9Qs6",
+        5: FOLDER + "1T4dWrlLKBXAacOVe4YDR6uXqE8UyUcsv",
+        6: FOLDER + "1fqDWnJugrXkEhlVDrou-vl4V-Fa1Qg91",
+        7: FOLDER + "1TkNlszrVUVX0DBA4oMwi3BPHAk8yRuap",
+    },
+}
+
+
+def item_name(item):
+    cut = item.get("total", 0) > len(item.get("src", []))
+    note = f" (앞 {len(item['src'])}쪽 / 전체 {item['total']}쪽)" if cut else ""
+    return htmllib.escape(item["label"]) + note
+
+
+def team_files(project, number):
+    path = HERE / f"t{project}.json"
+    return json.loads(path.read_text(encoding="utf-8")).get(str(number), []) if path.exists() else []
+
+
+def file_rows(files):
+    if not files:
+        return []
+    return ['<td></td><td class="d-head">파일</td><td class="d-head">미리보기</td>'] + [
+        f'<td></td><td class="d-cell">{item_name(item)}</td>{file_cell(item, "d-pic big")}' for item in files
+    ]
+
+
+def team_page(project, team, members, record, web):
+    number = int(re.match(r"\d+", team).group(0))
+    files = team_files(project, number)
+    rows = [
+        f'{HOME_CELLS[0]}<td class="d-band" colspan="2"></td>',
+        f"{HOME_CELLS[1]}" + "<td></td>" * 2,
+        f'<td class="d-title">{team}</td><td class="d-title" colspan="2">{TEAM_TITLE[project]}</td>',
+        '<td></td><td class="d-head">인원</td><td></td>',
+        *[f'<td></td><td class="d-cell">{room(m, project)}</td><td></td>' for m in members.split()],
+        "<td></td>" * 3,
+    ]
+    rows += [
+        f'<td></td><td class="d-head">{label}</td><td class="d-cell">{url(href)}</td>'
+        for label, href in (("웹 결과물 링크", web), ("기록 공유 링크", record), ("결과물 공유 드라이브", TEAM_DRIVE[project].get(number, ""))) if href
+    ]
+    rows += ["<td></td>" * 3, *file_rows(files)] if files else []
+    return grid(rows, (140, 300, 300)) + ('<dialog id="zoom"></dialog><script src="zoom.js"></script>' if files else "")
+
+
 def build():
     for project in (1, 2):
+        for i, team in enumerate(PROJECTS[project]["팀"], 1):
+            (HERE / team_href(project, i)).write_text(page(TEAM_TAB[project], team_page(project, *team)), encoding="utf-8")
         for person in people(project):
             html = page(ROOM_TAB[project], room_page(person, project))
             (HERE / ROOMS[project][person["name"]]).write_text(html, encoding="utf-8")

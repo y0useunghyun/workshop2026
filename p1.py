@@ -53,21 +53,23 @@ def do_image(path, base, tmp):
     with open_image(path, tmp) as img:
         save_jpg(img, OUT / f"{base}.jpg", BIG, 82)
         save_jpg(img, OUT / f"{base}-t.jpg", THUMB, 75)
-    return {"kind": "img", "src": [f"p1/{base}.jpg"], "thumb": f"p1/{base}-t.jpg"}
+    return {"kind": "img", "src": [f"{OUT.name}/{base}.jpg"], "thumb": f"{OUT.name}/{base}-t.jpg"}
 
 
-def do_pdf(path, base):
+def do_pdf(path, base, max_pages=None):
     doc = pymupdf.open(path)
     pages = []
     for i, page in enumerate(doc, 1):
+        if max_pages and i > max_pages:
+            break
         zoom = BIG / max(page.rect.width, page.rect.height)
         pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
         img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples) if pix.n < 4 else Image.frombytes("RGBA", (pix.width, pix.height), pix.samples)
         save_jpg(img, OUT / f"{base}-{i:03d}.jpg", BIG, 80)
         if i == 1:
             save_jpg(img, OUT / f"{base}-t.jpg", THUMB, 75)
-        pages.append(f"p1/{base}-{i:03d}.jpg")
-    return {"kind": "pdf", "src": pages, "thumb": f"p1/{base}-t.jpg"}
+        pages.append(f"{OUT.name}/{base}-{i:03d}.jpg")
+    return {"kind": "pdf", "src": pages, "thumb": f"{OUT.name}/{base}-t.jpg", "total": len(doc)}
 
 
 def do_video(path, base, tmp):
@@ -80,27 +82,27 @@ def do_video(path, base, tmp):
     subprocess.run(["qlmanage", "-t", "-s", str(THUMB * 2), "-o", tmp, str(path)], check=True, capture_output=True)
     with Image.open(next(Path(tmp).glob("*.png"))) as img:
         save_jpg(img, OUT / f"{base}-t.jpg", THUMB, 75)
-    return {"kind": "video", "src": [f"p1/{base}.mp4"], "thumb": f"p1/{base}-t.jpg"}
+    return {"kind": "video", "src": [f"{OUT.name}/{base}.mp4"], "thumb": f"{OUT.name}/{base}-t.jpg"}
 
 
 def do_other(path, base):
     ext = path.suffix.lower()
     if ext == ".html":
         shutil.copy(path, OUT / f"{base}.html")
-        return {"kind": "html", "src": [f"p1/{base}.html"]}
+        return {"kind": "html", "src": [f"{OUT.name}/{base}.html"]}
     if ext == ".rtf":
         text = subprocess.run(["textutil", "-convert", "txt", "-stdout", str(path)], check=True, capture_output=True, text=True).stdout
         return {"kind": "text", "text": text.strip()}
     return {"kind": "file"}
 
 
-def do_file(path, base):
+def do_file(path, base, max_pages=None):
     ext = path.suffix.lower()
     with tempfile.TemporaryDirectory() as tmp:
         if ext in IMAGE:
             return do_image(path, base, tmp)
         if ext == ".pdf":
-            return do_pdf(path, base)
+            return do_pdf(path, base, max_pages)
         if ext in VIDEO:
             return do_video(path, base, tmp)
         return do_other(path, base)

@@ -49,7 +49,6 @@ a:hover { text-decoration: none }
 .ritz .waffle td.d-text { white-space: normal; line-height: 1.5; padding: 10px 12px; vertical-align: top }
 .ritz .waffle td.d-cell { white-space: nowrap }
 .ritz .waffle td.d-name { text-align: center }
-.ritz .waffle td.d-team { white-space: normal }
 
 .ritz .waffle td.home { padding: 0; height: 20px }
 .ritz .waffle td.home a:link, .ritz .waffle td.home a:visited {
