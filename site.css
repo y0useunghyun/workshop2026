@@ -1,5 +1,5 @@
 body { margin: 0; background: #fff }
-main { position: fixed; top: 96px; left: 0; right: 0; bottom: 40px; overflow: auto }
+main { position: fixed; top: 96px; left: 0; right: 0; bottom: 44px; overflow: auto }
 .ritz.grid-container { overflow-anchor: none }
 
 .top {
@@ -28,14 +28,19 @@ main { position: fixed; top: 96px; left: 0; right: 0; bottom: 40px; overflow: au
 a:hover { text-decoration: none }
 
 .tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; height: 40px;
+  position: fixed; left: 0; right: 0; bottom: 0; height: 44px; padding: 0 0 0 28px;
   display: flex; align-items: stretch; overflow-x: auto;
   z-index: 10;
   background: #f8f9fa; border-top: 1px solid #dadce0;
-  font: 14px/40px -apple-system, "Apple SD Gothic Neo", sans-serif; white-space: nowrap;
+  font: 500 14px/44px -apple-system, "Apple SD Gothic Neo", sans-serif; white-space: nowrap;
 }
+.tab-tool { width: 46px; text-align: center; color: #444746; font-size: 22px; font-weight: 400; flex: none }
+.tabs a { display: flex; align-items: center; gap: 6px }
+.tabs svg { fill: currentColor; flex: none }
+.tabs .lock { width: 14px; height: 14px }
+.tabs .caret { width: 9px; height: 9px; margin-left: 4px }
 .tabs a, .tabs a:link, .tabs a:visited { padding: 0 16px; color: #444746; text-decoration: none }
-.tabs a[aria-current], .tabs a[aria-current]:visited { background: #e1e9f7; color: #0b57d0; font-weight: 600 }
+.tabs a[aria-current], .tabs a[aria-current]:visited { background: #e1e9f7; color: #0b57d0; font-weight: 600; margin: 4px 0; border-radius: 6px; line-height: 36px }
 
 
 .ritz .waffle td.cell-btn { position: relative; cursor: pointer; background-color: #c7b8ff }

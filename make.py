@@ -350,11 +350,21 @@ def pad_grid(html):
     return head + "</thead>" + body
 
 
+LOCK = '<svg class="lock" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg>'
+CARET = '<svg class="caret" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3h8L5 8z"/></svg>'
+TAB_TOOLS = '<span class="tab-tool">+</span><span class="tab-tool">&#8801;</span>'
+
+
 def tabbar(current):
     items = "".join(
-        f'<a href="{href}"{" aria-current=\"page\"" if name == current else ""}>{name}</a>' for name, href in TABS
+        f'<a href="{href}"{" aria-current=\"page\"" if name == current else ""}>'
+        f'{LOCK if name == "수업 일정" else ""}{name}{CARET}</a>'
+        for name, href in TABS
     )
-    return f'<nav class="tabs">{items}</nav>'
+    return f'<nav class="tabs">{TAB_TOOLS}{items}</nav>'
+
+
+CSS_V = int((HERE / "site.css").stat().st_mtime)
 
 
 def page(name, body, tab=None):
@@ -363,7 +373,7 @@ def page(name, body, tab=None):
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>계원-시각디자인워크숍(2026){'' if name == '수업 일정' else ' · ' + name}</title>\n"
         f"{OG}"
-        '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
+        f'<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css?v={CSS_V}">\n</head>\n<body>\n'
         f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(tab)}\n<script src=\"pinch.js\"></script>\n<script src=\"select.js\"></script>\n</body>\n</html>\n"
     )
 
