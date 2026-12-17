@@ -81,7 +81,10 @@ PROJECTS = {
         ],
     },
     2: {
-        "개인": [],
+        "개인": [
+            ("유승현", "https://youseunghyun.com/30days-photo/"),
+            ("이하늘", "https://haneul0918.github.io/2026/"),
+        ],
         "팀": [
             ("1팀", "유승현 강물결 최서빈 이하린 신하연", "https://drive.google.com/drive/folders/160oGpkRqV9HNaOj572apffHyqr9aG7k3", "https://youseunghyun.com/workshop2-piece/"),
             ("2팀", "박민욱 최수아 최우진 조은조 김지현", "https://drive.google.com/drive/folders/1qLuK-9QsXH9SN2PHNT1P6isRtAVNomlD", "https://claude.ai/artifact/KMek2qoxKqXdhSnrf1yHUR#home"),
@@ -302,13 +305,24 @@ def link_schedule(html):
     return html
 
 
+CREDITS = ["훔친이 유승현", "지도교수 홍소이"]
+
+
+def credits(html):
+    model = next(r for r in re.findall(r"<tr>.*?</tr>", html, re.S) if "평가 방법" in r)
+    cells = re.findall(r"<td.*?</td>", model, re.S)
+    for col, line in zip((5, 6), CREDITS):
+        cells[col] = f'<td class="s5">{line}</td>'
+    head = model[: model.index("<td")]
+    return html.replace(model, head + "".join(cells) + "</tr>", 1)
+
+
 def renumber(html):
     count = iter(range(1, 10000))
     return re.sub(r'(<th id="0R\d+"[^>]*><div[^>]*>)\d+(</div>)', lambda m: f"{m.group(1)}{next(count)}{m.group(2)}", html)
 
 
 MIN_COLS = 26
-MIN_ROWS = 100
 
 
 def col_name(n):
@@ -332,10 +346,7 @@ def pad_grid(html):
     html = html.replace("</tr></thead>", heads + "</tr></thead>", 1)
     head, body = html.split("</thead>", 1)
     body = re.sub(r"<tr>.*?</tr>", lambda m: pad_row(m.group(0), extra), body, flags=re.S)
-    last = max(int(n) for n in re.findall(r"<th[^>]*><div[^>]*>(\d+)</div></th>", body))
-    blank = "<td></td>" * (cols + extra)
-    rows = "".join(f"<tr><th><div>{n}</div></th>{blank}</tr>" for n in range(last + 1, MIN_ROWS + 1))
-    return head + "</thead>" + body.replace("</tbody>", rows + "</tbody>", 1)
+    return head + "</thead>" + body
 
 
 def tabbar(current):
@@ -349,7 +360,7 @@ def page(name, body, tab=None):
     return (
         '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>워크숍2026{'' if name == '수업 일정' else ' · ' + name}</title>\n"
+        f"<title>시각디자인2026{'' if name == '수업 일정' else ' · ' + name}</title>\n"
         f"{OG}"
         '<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css">\n</head>\n<body>\n'
         f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(tab)}\n<script src=\"pinch.js\"></script>\n<script src=\"select.js\"></script>\n</body>\n</html>\n"
@@ -359,7 +370,7 @@ def page(name, body, tab=None):
 SITE = "https://youseunghyun.com/workshop2026/"
 OG = (
     '<meta property="og:type" content="website">\n'
-    '<meta property="og:title" content="워크숍2026">\n'
+    '<meta property="og:title" content="시각디자인2026">\n'
     '<meta property="og:description" content="계원 시각디자인워크숍 2026년 2학기, 수업 시트를 그대로 웹으로">\n'
     f'<meta property="og:url" content="{SITE}">\n'
     f'<meta property="og:image" content="{SITE}og.png">\n'
@@ -482,7 +493,7 @@ def build_home(html):
             out = part_href(slug, part)
             (HERE / out).write_text(page(week, week_page(week, date, plan_cell, f_cell, project, slug, part)), encoding="utf-8")
         print(slug)
-    (HERE / "index.html").write_text(page("수업 일정", renumber(home_cells(link_weeks(html))), tab="수업 일정"), encoding="utf-8")
+    (HERE / "index.html").write_text(page("수업 일정", renumber(credits(home_cells(link_weeks(html)))), tab="수업 일정"), encoding="utf-8")
     print("index.html")
 
 
