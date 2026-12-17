@@ -370,7 +370,7 @@ def page(name, body, tab=None):
 SITE = "https://youseunghyun.com/workshop2026/"
 OG = (
     '<meta property="og:type" content="website">\n'
-    '<meta property="og:title" content="시각디자인2026">\n'
+    '<meta property="og:title" content="계원-시각디자인워크숍(2026)">\n'
     '<meta property="og:description" content="계원 시각디자인워크숍 2026년 2학기, 수업 시트를 그대로 웹으로">\n'
     f'<meta property="og:url" content="{SITE}">\n'
     f'<meta property="og:image" content="{SITE}og.png">\n'
