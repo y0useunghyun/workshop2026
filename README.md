@@ -1,6 +1,6 @@
 # 시각디자인2026
 
-주소 https://youseunghyun.com/workshop2026/ (GitHub Pages, 저장소 y0useunghyun/workshop2026. 2026-12-17 2.2workshop에서 이름 바꿈, 유승현). 제목·카톡 미리보기 이름 = 시각디자인2026 (2026-12-17 바꿈). 첫 시트 평가 방법 줄 F·G칸에 「훔친이 유승현」「지도교수 홍소이」(make.py CREDITS).
+주소 https://youseunghyun.com/workshop2026/ (GitHub Pages, 저장소 y0useunghyun/workshop2026. 2026-12-17 2.2workshop에서 이름 바꿈, 유승현). 탭 제목 = 계원-시각디자인워크숍(2026), 카톡 미리보기 이름 = 시각디자인2026 (2026-12-17 바꿈). 첫 시트 평가 방법 줄 F·G칸에 「훔친이 유승현」「지도교수 홍소이」(make.py CREDITS).
 
 구글 시트 「계원-시각디자인워크숍(2026)」을 웹페이지(.html)로 받은 것을 그대로 쓴다.
 
