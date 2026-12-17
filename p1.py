@@ -11,8 +11,14 @@ import pymupdf
 from PIL import Image, ImageOps
 
 HERE = Path(__file__).parent
-SRC = HERE.parent.parent.parent / "raw/project-logs/시각디자인워크숍-시트/목록과분류-개인-1/목록과 분류-개인-1"
-OUT = HERE / "p1"
+RAW = HERE.parent.parent.parent / "raw/project-logs/시각디자인워크숍-시트"
+SOURCES = {
+    "1": RAW / "목록과분류-개인-1/목록과 분류-개인-1",
+    "2": RAW / "개인-2/30일 프로젝트-개인-2",
+}
+PROJECT = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in SOURCES else "1"
+SRC = SOURCES[PROJECT]
+OUT = HERE / f"p{PROJECT}"
 BIG = 1600
 THUMB = 240
 MAX_VIDEO = 90_000_000
@@ -114,9 +120,27 @@ def do_folder(folder, base):
     return {"kind": "folder", "src": [p["src"][0] for p in pics], "thumb": pics[0]["thumb"]}
 
 
+def visible(folder):
+    return sorted((f for f in folder.iterdir() if not f.name.startswith(("._", "."))), key=natural)
+
+
+def entries_of(folder):
+    out = []
+    for path in visible(folder):
+        if not path.is_dir():
+            out.append((path, label(path)))
+            continue
+        inside = visible(path)
+        if inside and all(f.suffix.lower() in IMAGE for f in inside):
+            out.append((path, nfc(path.name)))
+        else:
+            out += [(f, label(f)) for f in inside if f.is_file()]
+    return out
+
+
 def build(only=None):
     OUT.mkdir(exist_ok=True)
-    manifest_path = HERE / "p1.json"
+    manifest_path = HERE / f"{OUT.name}.json"
     old = {p["name"]: p for p in json.loads(manifest_path.read_text())} if manifest_path.exists() else {}
     people = []
     folders = sorted((d for d in SRC.iterdir() if d.is_dir() and not d.name.startswith("._")), key=lambda d: nfc(d.name))
@@ -125,18 +149,17 @@ def build(only=None):
         if only and name not in only:
             people += [old[name]] if name in old else []
             continue
-        entries = sorted((f for f in folder.iterdir() if not f.name.startswith(("._", "."))), key=natural)
         items = []
-        for m, path in enumerate(entries, 1):
+        for m, (path, name_) in enumerate(entries_of(folder), 1):
             base = f"{n:02d}-{m:03d}"
             item = do_folder(path, base) if path.is_dir() else do_file(path, base)
             if item:
                 ext = "" if path.is_dir() else path.suffix.lower().lstrip(".")
-                items.append({"label": nfc(path.name) if path.is_dir() else label(path), "ext": ext, **item})
+                items.append({"label": name_, "ext": ext, **item})
         people.append({"name": name, "files": items})
         print(name, len(items), flush=True)
     manifest_path.write_text(json.dumps(people, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
-    build(set(sys.argv[1:]) or None)
+    build(set(a for a in sys.argv[1:] if a not in SOURCES) or None)

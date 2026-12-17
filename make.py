@@ -136,8 +136,8 @@ def grid(rows, widths=(140, 400, 330, 330)):
     )
 
 
-def load_p1():
-    return json.loads((HERE / "p1.json").read_text(encoding="utf-8"))
+def load_p(project):
+    return json.loads((HERE / f"p{project}.json").read_text(encoding="utf-8"))
 
 
 def roster_2():
@@ -151,8 +151,9 @@ def roster_2():
 
 def people(project):
     if project == 1:
-        return load_p1()
-    return [{"name": n, "files": []} for n in roster_2()]
+        return load_p(1)
+    files = {p["name"]: p["files"] for p in load_p(2)}
+    return [{"name": n, "files": files.get(n, [])} for n in roster_2()]
 
 
 ROOM_PREFIX = {1: "room", 2: "room2"}
