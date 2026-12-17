@@ -1,6 +1,6 @@
 # 시각디자인2026
 
-주소 https://youseunghyun.com/workshop2026/ (GitHub Pages, 저장소 y0useunghyun/workshop2026. 2026-12-17 2.2workshop에서 이름 바꿈, 유승현). 탭 제목·카톡 미리보기 이름 = 계원-시각디자인워크숍(2026) (2026-12-17, 시트 이름 그대로 훔침). 첫 시트 평가 방법 줄 F·G칸에 「훔친이 유승현」「지도교수 홍소이」(make.py CREDITS).
+주소 https://youseunghyun.com/workshop2026/ (GitHub Pages, 저장소 y0useunghyun/workshop2026. 2026-12-17 2.2workshop에서 이름 바꿈, 유승현). 탭 제목·카톡 미리보기 이름 = 계원-시각디자인워크숍(2026), 모든 페이지 똑같이(뒤에 페이지 이름 안 붙임, 원본 시트도 탭 바꿔도 제목 그대로) (2026-12-17). 첫 시트 평가 방법 줄 F·G칸에 「훔친이 유승현」「지도교수 홍소이」(make.py CREDITS).
 
 구글 시트 「계원-시각디자인워크숍(2026)」을 웹페이지(.html)로 받은 것을 그대로 쓴다.
 

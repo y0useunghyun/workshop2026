@@ -371,7 +371,7 @@ def page(name, body, tab=None):
     return (
         '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>계원-시각디자인워크숍(2026){'' if name == '수업 일정' else ' · ' + name}</title>\n"
+        "<title>계원-시각디자인워크숍(2026)</title>\n"
         f"{OG}"
         f'<link rel="stylesheet" href="resources/sheet.css">\n<link rel="stylesheet" href="site.css?v={CSS_V}">\n</head>\n<body>\n'
         f"{HEADER}\n<main>{pad_grid(body)}</main>\n{tabbar(tab)}\n<script src=\"pinch.js\"></script>\n<script src=\"select.js\"></script>\n</body>\n</html>\n"
