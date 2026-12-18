@@ -172,7 +172,7 @@ ROOM_TAB = {1: "30일 프로젝트(1)-개인", 2: "30일 프로젝트(2)-개인"
 TEAM_PREFIX = {1: "team", 2: "team2"}
 TEAM_TITLE = {1: "30일 프로젝트(1)-팀", 2: "30일 프로젝트(2)-팀"}
 TEAM_TAB = {1: "30일 기록(1)-팀", 2: "30일 프로젝트(2)-팀"}
-ROOMS = {k: {p["name"]: f"{ROOM_PREFIX[k]}-{i:02d}.html" for i, p in enumerate(people(k), 1)} for k in (1, 2)}
+ROOMS = {k: {p["name"]: f"{ROOM_PREFIX[k]}-{p.get('no', i):02d}.html" for i, p in enumerate(people(k), 1)} for k in (1, 2)}
 
 
 def file_cell(item, cls="d-pic"):
@@ -417,7 +417,7 @@ def room_page(person, project=1):
         f"{HOME_CELLS[1]}" + "<td></td>" * 2,
         f'<td class="d-title">{person["name"]}</td><td class="d-title" colspan="2">{ROOM_TITLE[project]}</td>',
     ]
-    drive = FOLDER + SOLO_DRIVE[person["name"]] if project == 2 and person["name"] in SOLO_DRIVE else ""
+    drive = FOLDER + SOLO_DRIVE[project][person["name"]] if person["name"] in SOLO_DRIVE[project] else ""
     share = share_links().get(person["name"], "") if project == 2 else ""
     links = [(label, href) for label, href in (("웹 결과물 링크", web), ("기록 공유 링크", share if share != web else ""), ("결과물 공유 드라이브", drive)) if href]
     if links:
@@ -434,32 +434,68 @@ def room_page(person, project=1):
 
 FOLDER = "https://drive.google.com/drive/folders/"
 SOLO_DRIVE = {
-    "강물결": "1cvkghEuljlu6TkXSgoRptM5QhCqc21bg",
-    "강은후": "1pVsA4JnoO6YEtaK82T8ALSpI8tTxO9EM",
-    "권호준": "1mkQcsxOaD1aHn8Sy7WWpLRmrcx97t-1C",
-    "김지현": "15vJF3hxTUVF3fdSpFWuhQxg6_RldXbsY",
-    "김효빈": "1qNIIiYQYmDTD7qWNo-CSEeQ--Zs92nOw",
-    "김희연": "1N-PrzEKCAEsmm8k-kqQGKJWh9vOr6rl7",
-    "민다영": "1t46toCF-y7EUhSheojAn9WAJgv58NIXF",
-    "박민욱": "1JGLwdzQc_XCbXazdGHp2HIxZRutFuVJL",
-    "박서현": "19CRFh0V_7M5kf5lombBCScHQ0LbITrnm",
-    "송명선": "1gRQ75Mlfngqef4M1Dt5I31wzQ6-D_OGI",
-    "신하연": "1Qy0KMXZIsgM2pHKfxG6GvgokEM5xPJfv",
-    "유성현": "1-WVy51we3-XDCLsSQ3H3RnTagY0sKYK4",
-    "유승현": "1PfUT8v9x4jT_xVC-yLiTccFTEuWB6FFj",
-    "유은지": "1K84kzPrB8Iol0aEtIUIvj0-KYvM2JkVz",
-    "이하늘": "1Sn_Y3Jrwuud53m18W8rtUWqWluQ-t6hZ",
-    "이하린": "1xi6GzUjKcHccFf_NDc2CSb0dJGaMFVgw",
-    "이효정": "1j9JwAN5tIxVrq9JvWH2w2eCWE14X0nfU",
-    "임세은": "1wU2rAzY9YJIIgtqnoymd6OCUOR6t1KZt",
-    "임이지": "1RkeNWp3yC9_eADhfioTUPLdZrKgiu62k",
-    "임혜진": "1arSKuGRSB37BffkQ3pqbSzwY-NvjsphQ",
-    "진혜린": "1qEaVjQo9NrYsaOeXTFQGxBSQzcjcvNZ0",
-    "차정은": "1mTk26suChDho47GlB03pPTXWeZwYKjuF",
-    "최수아": "1ygnXZoo9x6k5M7DzIRfpkZtJPlKdx5vn",
-    "최우진": "14KnsTNQ3GM55CcVNo-R4QGznvwEYueVJ",
-    "최주연": "1WYriMvcwcEvAzlzrmblOcvwcWo1OajEy",
-    "한주희": "191bbqNo4499bryfLViV784POyM9oP4-N",
+    1: {
+        "강물결": "1ZkwRSKIC0N_CXHJGfSq4a7oGucYyKj89",
+        "강은후": "1-6UWr5fbLxW3rnWsJNfG8sckdGGTnKhY",
+        "권호준": "1u03WkSTGJM1ZoZ0XKmJ21GougifhUL_6",
+        "김지현": "1tltA4HDQRXm2NCmkMgSXjkFyNhsOPKwo",
+        "김태환": "1pAoX4GM7WSbyV8XrEpzNte8kVXmNaEuf",
+        "김효빈": "1gcm6g2syvrKzkP-L88K20ZxGDzZ8mJ9D",
+        "김희연": "1Fnl74UGKJ4gb7bKwHPmUvts-ylBtLCRM",
+        "민다영": "1vTDXnXMOz3SQM7OCjJa1h2IDeR6Y76uD",
+        "박민욱": "1DDq9KJ_juucds4Ooepl5IY8pfK2Be12X",
+        "박서현": "1Ok6zIqdz8tjDYV3y_IKnYH6PaPCsPts9",
+        "박석근": "1tQ9CXarrE4opIHgn55gjS8kHOoh4QYm9",
+        "송명선": "1dzCxSrdyYp5rvDFAXyQ58JfhfA6yoe5q",
+        "신하연": "1o1WXoVstREvj0QG7UK8xP7WQ1-MVDl5c",
+        "안연미": "1Q9nlYawIJioOvH74Xy2xfbDxcpa7ysOA",
+        "양예슬": "1X-yr5NHzfrXA2Ha3V0nI7LD7z2IwjHLO",
+        "유성현": "1S1WKjl9GeW50MFXVoFFPhyoDN-kODzFY",
+        "유승현": "10fyvtwbH50sRDTcdQRUvbEZhqiD_xzmb",
+        "유은지": "1ytedh56SFKyJXl8LY4I6nOmX3s8aomWd",
+        "이하늘": "1rJMhSHJ5gY-dURq2PDIM1vbp3qHtRn2J",
+        "이하린": "1PX5JGmfXPQBLH0BB9Klm8lLMAf9iYDrG",
+        "이효정": "1g8PQWA_3fzJx-bQjss2Os1gQCtcjj3Wq",
+        "임세은": "1XmuAhPQfbB64lbTNuU9mvFyVTynZI0nT",
+        "임이지": "1bHdyKVm2-z2_8jVr1E0TpH74GHSDDrge",
+        "임혜진": "147F4efAyNwraDP0oglgtHWb2jG7HjCjV",
+        "정채영": "1WzmPgCnQBrQHkpAjOv-Nuy8U24AJ7lvm",
+        "진혜린": "1u3OYw87wMYXvLPe_ihmWRuB2BLcUjZgY",
+        "차정은": "17tEGupyCSL0aG7Wlmb3a_1PzICkQ59jL",
+        "최서빈": "12WptbvsN3-gb2xULcj6uB3Ggvn96GMEX",
+        "최수아": "1I9HMsGG-cZi6cHthozyOw-V1a6Q0cekR",
+        "최우진": "1x2NwRh8A95xznkpzq8mrY4rCnGu0Hvei",
+        "최주연": "1ooTp0eVHLNsWxKrUFu-uzwmUWBIEnVsf",
+        "한주희": "17JJEd_Eg8LQEZnT2JP4ZdaeieiGPAM0e",
+    },
+    2: {
+        "강물결": "1cvkghEuljlu6TkXSgoRptM5QhCqc21bg",
+        "강은후": "1pVsA4JnoO6YEtaK82T8ALSpI8tTxO9EM",
+        "권호준": "1mkQcsxOaD1aHn8Sy7WWpLRmrcx97t-1C",
+        "김지현": "15vJF3hxTUVF3fdSpFWuhQxg6_RldXbsY",
+        "김효빈": "1qNIIiYQYmDTD7qWNo-CSEeQ--Zs92nOw",
+        "김희연": "1N-PrzEKCAEsmm8k-kqQGKJWh9vOr6rl7",
+        "민다영": "1t46toCF-y7EUhSheojAn9WAJgv58NIXF",
+        "박민욱": "1JGLwdzQc_XCbXazdGHp2HIxZRutFuVJL",
+        "박서현": "19CRFh0V_7M5kf5lombBCScHQ0LbITrnm",
+        "송명선": "1gRQ75Mlfngqef4M1Dt5I31wzQ6-D_OGI",
+        "신하연": "1Qy0KMXZIsgM2pHKfxG6GvgokEM5xPJfv",
+        "유성현": "1-WVy51we3-XDCLsSQ3H3RnTagY0sKYK4",
+        "유승현": "1PfUT8v9x4jT_xVC-yLiTccFTEuWB6FFj",
+        "유은지": "1K84kzPrB8Iol0aEtIUIvj0-KYvM2JkVz",
+        "이하늘": "1Sn_Y3Jrwuud53m18W8rtUWqWluQ-t6hZ",
+        "이하린": "1xi6GzUjKcHccFf_NDc2CSb0dJGaMFVgw",
+        "이효정": "1j9JwAN5tIxVrq9JvWH2w2eCWE14X0nfU",
+        "임세은": "1wU2rAzY9YJIIgtqnoymd6OCUOR6t1KZt",
+        "임이지": "1RkeNWp3yC9_eADhfioTUPLdZrKgiu62k",
+        "임혜진": "1arSKuGRSB37BffkQ3pqbSzwY-NvjsphQ",
+        "진혜린": "1qEaVjQo9NrYsaOeXTFQGxBSQzcjcvNZ0",
+        "차정은": "1mTk26suChDho47GlB03pPTXWeZwYKjuF",
+        "최수아": "1ygnXZoo9x6k5M7DzIRfpkZtJPlKdx5vn",
+        "최우진": "14KnsTNQ3GM55CcVNo-R4QGznvwEYueVJ",
+        "최주연": "1WYriMvcwcEvAzlzrmblOcvwcWo1OajEy",
+        "한주희": "191bbqNo4499bryfLViV784POyM9oP4-N",
+    },
 }
 TEAM_DRIVE = {
     1: {

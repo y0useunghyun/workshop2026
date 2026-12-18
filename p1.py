@@ -144,8 +144,10 @@ def build(only=None):
     old = {p["name"]: p for p in json.loads(manifest_path.read_text())} if manifest_path.exists() else {}
     people = []
     folders = sorted((d for d in SRC.iterdir() if d.is_dir() and not d.name.startswith("._")), key=lambda d: nfc(d.name))
-    for n, folder in enumerate(folders, 1):
+    numbers = {name: p["no"] for name, p in old.items()}
+    for folder in folders:
         name = nfc(folder.name)
+        n = numbers.setdefault(name, max(numbers.values(), default=0) + 1)
         if only and name not in only:
             people += [old[name]] if name in old else []
             continue
@@ -156,7 +158,7 @@ def build(only=None):
             if item:
                 ext = "" if path.is_dir() else path.suffix.lower().lstrip(".")
                 items.append({"label": name_, "ext": ext, **item})
-        people.append({"name": name, "files": items})
+        people.append({"name": name, "no": n, "files": items})
         print(name, len(items), flush=True)
     manifest_path.write_text(json.dumps(people, ensure_ascii=False, indent=1))
 
