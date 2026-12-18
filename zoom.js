@@ -19,8 +19,10 @@ function fill(button) {
   }
   return srcs.map((src) => {
     const img = document.createElement("img");
-    img.src = src;
     img.loading = "lazy";
+    img.style.minHeight = "60vh";
+    img.onload = () => { img.style.minHeight = ""; };
+    img.src = src;
     return img;
   });
 }

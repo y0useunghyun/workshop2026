@@ -149,6 +149,16 @@ def roster_2():
     return sorted(set(names))
 
 
+def share_links():
+    text = (SRC / "30일 프로젝트(2)-개인.html").read_text(encoding="utf-8")
+    links = {}
+    for row in re.findall(r"<tr.*?</tr>", text, re.S):
+        cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        if len(cells) > 2 and cells[2].startswith("http"):
+            links[cells[1]] = cells[2].split("?utm_")[0]
+    return links
+
+
 def people(project):
     if project == 1:
         return load_p(1)
@@ -407,8 +417,11 @@ def room_page(person, project=1):
         f"{HOME_CELLS[1]}" + "<td></td>" * 2,
         f'<td class="d-title">{person["name"]}</td><td class="d-title" colspan="2">{ROOM_TITLE[project]}</td>',
     ]
-    if web:
-        rows += [f'<td></td><td class="d-head">웹 결과물 링크</td><td class="d-cell">{url(web)}</td>', "<td></td>" * 3]
+    share = share_links().get(person["name"], "") if project == 2 else ""
+    links = [(label, href) for label, href in (("웹 결과물 링크", web), ("기록 공유 링크", share if share != web else "")) if href]
+    if links:
+        rows += [f'<td></td><td class="d-head">{label}</td><td class="d-cell">{url(href)}</td>' for label, href in links]
+        rows += ["<td></td>" * 3]
     if person["files"]:
         rows += ['<td></td><td class="d-head">파일</td><td class="d-head">미리보기</td>']
     rows += [
