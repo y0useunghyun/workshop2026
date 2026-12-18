@@ -255,6 +255,22 @@ def part_buttons(slug):
     return f"<td></td>{cells}<td></td>"
 
 
+PART_DRIVE = {
+    (1, "solo"): ("목록과 분류-개인-1", "12uunz2u85739nvZzijsN9CPS43K2Xf6O"),
+    (1, "team"): ("30일 프로젝트-팀-1", "1begZ_Vn_WTc2damvYK64kMKLu3nqtsWf"),
+    (2, "solo"): ("30일 프로젝트-개인-2", "1_PFkccFXgQgItqjUTRqHvImO3W9FRuOT"),
+    (2, "team"): ("30일 프로젝트-팀-2", "1YvEeSK6ugciU3fyg4moADDlKmmLnFDHS"),
+}
+
+
+def drive_row(project, part):
+    name, folder = PART_DRIVE[project, part]
+    return (
+        '<td></td><td class="d-head" colspan="2">결과물 공유 드라이브</td>'
+        f'<td class="d-cell" colspan="{NAME_COLS - 2}"><a class="go" target="_blank" href="{FOLDER}{folder}">{name}</a></td><td></td>'
+    )
+
+
 def week_page(week, date, plan_cell, f_cell, project, slug, part):
     plan = " ".join(text_of(plan_cell))
     poster = project == 1
@@ -270,6 +286,8 @@ def week_page(week, date, plan_cell, f_cell, project, slug, part):
         f'<td></td><td class="d-text" colspan="{NAME_COLS}">{inner(f_cell)}</td>' + (POSTER[part] if poster else "<td></td>"),
         EMPTY_ROW,
         part_buttons(slug),
+        EMPTY_ROW,
+        drive_row(project, part),
         EMPTY_ROW,
         *lists[part],
     ]
