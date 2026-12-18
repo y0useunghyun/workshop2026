@@ -417,8 +417,9 @@ def room_page(person, project=1):
         f"{HOME_CELLS[1]}" + "<td></td>" * 2,
         f'<td class="d-title">{person["name"]}</td><td class="d-title" colspan="2">{ROOM_TITLE[project]}</td>',
     ]
+    drive = FOLDER + SOLO_DRIVE[person["name"]] if project == 2 and person["name"] in SOLO_DRIVE else ""
     share = share_links().get(person["name"], "") if project == 2 else ""
-    links = [(label, href) for label, href in (("웹 결과물 링크", web), ("기록 공유 링크", share if share != web else "")) if href]
+    links = [(label, href) for label, href in (("웹 결과물 링크", web), ("기록 공유 링크", share if share != web else ""), ("결과물 공유 드라이브", drive)) if href]
     if links:
         rows += [f'<td></td><td class="d-head">{label}</td><td class="d-cell">{url(href)}</td>' for label, href in links]
         rows += ["<td></td>" * 3]
@@ -432,6 +433,34 @@ def room_page(person, project=1):
 
 
 FOLDER = "https://drive.google.com/drive/folders/"
+SOLO_DRIVE = {
+    "강물결": "1cvkghEuljlu6TkXSgoRptM5QhCqc21bg",
+    "강은후": "1pVsA4JnoO6YEtaK82T8ALSpI8tTxO9EM",
+    "권호준": "1mkQcsxOaD1aHn8Sy7WWpLRmrcx97t-1C",
+    "김지현": "15vJF3hxTUVF3fdSpFWuhQxg6_RldXbsY",
+    "김효빈": "1qNIIiYQYmDTD7qWNo-CSEeQ--Zs92nOw",
+    "김희연": "1N-PrzEKCAEsmm8k-kqQGKJWh9vOr6rl7",
+    "민다영": "1t46toCF-y7EUhSheojAn9WAJgv58NIXF",
+    "박민욱": "1JGLwdzQc_XCbXazdGHp2HIxZRutFuVJL",
+    "박서현": "19CRFh0V_7M5kf5lombBCScHQ0LbITrnm",
+    "송명선": "1gRQ75Mlfngqef4M1Dt5I31wzQ6-D_OGI",
+    "신하연": "1Qy0KMXZIsgM2pHKfxG6GvgokEM5xPJfv",
+    "유성현": "1-WVy51we3-XDCLsSQ3H3RnTagY0sKYK4",
+    "유승현": "1PfUT8v9x4jT_xVC-yLiTccFTEuWB6FFj",
+    "유은지": "1K84kzPrB8Iol0aEtIUIvj0-KYvM2JkVz",
+    "이하늘": "1Sn_Y3Jrwuud53m18W8rtUWqWluQ-t6hZ",
+    "이하린": "1xi6GzUjKcHccFf_NDc2CSb0dJGaMFVgw",
+    "이효정": "1j9JwAN5tIxVrq9JvWH2w2eCWE14X0nfU",
+    "임세은": "1wU2rAzY9YJIIgtqnoymd6OCUOR6t1KZt",
+    "임이지": "1RkeNWp3yC9_eADhfioTUPLdZrKgiu62k",
+    "임혜진": "1arSKuGRSB37BffkQ3pqbSzwY-NvjsphQ",
+    "진혜린": "1qEaVjQo9NrYsaOeXTFQGxBSQzcjcvNZ0",
+    "차정은": "1mTk26suChDho47GlB03pPTXWeZwYKjuF",
+    "최수아": "1ygnXZoo9x6k5M7DzIRfpkZtJPlKdx5vn",
+    "최우진": "14KnsTNQ3GM55CcVNo-R4QGznvwEYueVJ",
+    "최주연": "1WYriMvcwcEvAzlzrmblOcvwcWo1OajEy",
+    "한주희": "191bbqNo4499bryfLViV784POyM9oP4-N",
+}
 TEAM_DRIVE = {
     1: {
         1: FOLDER + "16IfDCtcREO09_kTUPilbmdhIh5GDFCbg",
